@@ -1,0 +1,3319 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>顏色形狀配對 App</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(0,0,0,0); }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    color: #21312e;
+    background-color: #175e63;
+    background-image: radial-gradient(rgba(255,255,255,0.08) 1.5px, rgba(0,0,0,0) 1.6px), linear-gradient(160deg, #1d6f73 0%, #175e63 55%, #124e52 100%);
+    background-size: 22px 22px, cover;
+    overflow: hidden;
+    padding-bottom: 0;
+    -webkit-user-select: none; user-select: none;
+    touch-action: manipulation;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  #app { height: 100%; display: flex; flex-direction: column; position: relative; z-index: 1; }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 18px 4px 18px; flex: 0 0 auto;
+  }
+  .topbar .greet { color: #fff7e0; font-size: 30px; font-weight: 800; letter-spacing: 1px; text-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+  .topbar .greet small { display: block; font-size: 15px; font-weight: 600; color: #bfe3dd; letter-spacing: 0; margin-top: 2px; }
+  .iconbtn {
+    width: 56px; height: 56px; min-height: 56px; border: 3px solid #ffffff; border-radius: 20px;
+    background: #fff7e0; color: #175e63; font-size: 26px; font-weight: 800;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.30); margin-left: 12px; vertical-align: middle;
+  }
+  .iconbtn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.30); }
+  .iconbtn.off { opacity: 0.45; }
+  .iconbtn.holding { background: #ffd54f; }
+
+  /* ---------- home tabs + cards ---------- */
+  .tabs { display: flex; justify-content: center; padding: 8px 12px 2px 12px; flex: 0 0 auto; flex-wrap: wrap; }
+  .tabbtn {
+    border: 4px solid rgba(255,247,224,0.55); border-radius: 999px; min-height: 56px; padding: 10px 30px; margin: 4px 8px;
+    font-size: 22px; font-weight: 800; background: rgba(255,247,224,0.20); color: #fff7e0;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.25);
+  }
+  .tabbtn.on { background: #ffd54f; color: #5d4037; border-color: #ffffff; box-shadow: 0 6px 0 rgba(0,0,0,0.30); }
+  .tabbtn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.30); }
+  .homeScroll { flex: 1 1 auto; overflow-y: auto; padding: 10px 16px 22px 16px; display: flex; }
+  .cards { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; max-width: 1180px; margin: auto; width: 100%; }
+  .card {
+    width: 258px; margin: 10px; border: 5px solid #ffffff; border-radius: 32px; padding: 18px 14px 16px 14px;
+    background: #fff8e7; text-align: center;
+    box-shadow: 0 9px 0 rgba(0,0,0,0.30), inset 0 -7px 0 rgba(0,0,0,0.05);
+  }
+  .card:active { transform: translateY(6px); box-shadow: 0 3px 0 rgba(0,0,0,0.30), inset 0 -7px 0 rgba(0,0,0,0.05); }
+  .card .icon { height: 104px; display: flex; align-items: center; justify-content: center; }
+  .card .icon svg { margin: 0 4px; }
+  .card .cname { font-size: 27px; font-weight: 800; color: #37474f; margin-top: 6px; }
+  .card .cdesc { font-size: 15px; color: #78909c; margin-top: 4px; line-height: 1.45; min-height: 42px; }
+
+  /* ---------- game chrome ---------- */
+  .gamebar { display: flex; align-items: center; padding: 10px 16px 0 16px; flex: 0 0 auto; }
+  .backbtn {
+    border: 3px solid #ffffff; border-radius: 20px; min-height: 56px; padding: 8px 20px;
+    background: #fff7e0; color: #175e63; font-size: 21px; font-weight: 800;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.30);
+  }
+  .backbtn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.30); }
+  .gametitle { color: #fff7e0; font-size: 27px; font-weight: 800; margin-left: 16px; text-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+  .dots { margin-left: auto; display: flex; align-items: center; }
+  .dot { width: 20px; height: 20px; border-radius: 50%; background: rgba(255,247,224,0.30); margin-left: 9px; box-shadow: inset 0 0 0 3px rgba(255,247,224,0.45); }
+  .dot.done { background: #ffd54f; box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+  .dot.now { background: #ffffff; }
+  .promptbar { display: flex; align-items: center; justify-content: center; padding: 8px 16px 2px 16px; flex: 0 0 auto; text-align: center; }
+  .prompt {
+    position: relative; background: #fff8e7; color: #37474f; font-size: 31px; font-weight: 800;
+    border: 4px solid #ffe082; border-radius: 999px; padding: 10px 36px;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.28); line-height: 1.3;
+  }
+  .prompt::after {
+    content: ""; position: absolute; left: 50%; bottom: -13px; width: 20px; height: 20px; margin-left: -10px;
+    background: #fff8e7; border-right: 4px solid #ffe082; border-bottom: 4px solid #ffe082;
+    border-bottom-right-radius: 6px; transform: rotate(45deg);
+  }
+  .prompt .swatch { display: inline-block; width: 30px; height: 30px; border-radius: 50%; vertical-align: -4px; margin: 0 4px; box-shadow: inset 0 0 0 3px rgba(0,0,0,0.15); }
+  .play { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 14px 16px 14px; min-height: 0; width: 100%; }
+
+  /* ---------- trays, slots, pieces ---------- */
+  .tray {
+    background: #a9743f;
+    background-image: repeating-linear-gradient(90deg, rgba(0,0,0,0.05) 0, rgba(0,0,0,0.05) 3px, rgba(0,0,0,0) 3px, rgba(0,0,0,0) 46px);
+    border-radius: 28px; padding: 16px 20px; box-shadow: inset 0 4px 14px rgba(0,0,0,0.35), 0 6px 0 rgba(0,0,0,0.25);
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; max-width: 96%;
+  }
+  .slot {
+    width: 152px; height: 152px; margin: 8px; border-radius: 24px;
+    background: rgba(0,0,0,0.22); box-shadow: inset 0 5px 12px rgba(0,0,0,0.45);
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .slot.filled { background: rgba(255,248,231,0.92); }
+  .slot.big { width: 196px; height: 196px; }
+  .piecerow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; margin-top: 18px; max-width: 98%; }
+  .piece {
+    width: 152px; height: 152px; margin: 8px; border-radius: 28px; border: 4px solid #ffffff;
+    background: #fff8e7; box-shadow: 0 7px 0 rgba(0,0,0,0.30), inset 0 -6px 0 rgba(0,0,0,0.05);
+    display: flex; align-items: center; justify-content: center; position: relative;
+    touch-action: none;
+  }
+  .piece.selected { box-shadow: 0 0 0 6px #ffd54f, 0 6px 0 rgba(0,0,0,0.30); transform: scale(1.06); }
+  .piece.dragging { z-index: 60; box-shadow: 0 14px 22px rgba(0,0,0,0.35); }
+  .piece.gone { visibility: hidden; }
+  .piece .rank {
+    position: absolute; top: -12px; right: -12px; width: 44px; height: 44px; border-radius: 50%;
+    background: #ffd54f; color: #5d4037; font-size: 24px; font-weight: 800; line-height: 44px; text-align: center;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.3); display: none;
+  }
+  .piece.ranked .rank { display: block; }
+  .choice {
+    width: 168px; height: 168px; margin: 10px; border: 4px solid #ffffff; border-radius: 30px;
+    background: #fff8e7; box-shadow: 0 7px 0 rgba(0,0,0,0.30), inset 0 -6px 0 rgba(0,0,0,0.05);
+    display: flex; align-items: center; justify-content: center; position: relative; touch-action: none;
+  }
+  .choice:active { transform: translateY(3px); }
+  .choice.right { box-shadow: 0 0 0 7px #66bb6a, 0 6px 0 rgba(0,0,0,0.30); }
+  .numbtn {
+    width: 128px; height: 128px; margin: 10px; border: 0; border-radius: 30px;
+    background: #fff8e7; color: #37474f; font-size: 66px; font-weight: 800;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.30);
+  }
+  .numbtn.right { box-shadow: 0 0 0 7px #66bb6a, 0 6px 0 rgba(0,0,0,0.30); }
+  .bigbtn {
+    border: 3px solid #ffffff; border-radius: 999px; min-height: 64px; padding: 12px 42px; margin: 8px;
+    background: #ffd54f; color: #5d4037; font-size: 25px; font-weight: 800;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.30);
+  }
+  .bigbtn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.30); }
+  .bigbtn.alt { background: #fff7e0; color: #175e63; }
+  .bigbtn:disabled { opacity: 0.45; }
+
+  .samplebox {
+    background: #fff8e7; border-radius: 26px; padding: 10px 26px; margin-bottom: 14px;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.28); display: flex; align-items: center;
+  }
+  .samplebox .lbl { font-size: 22px; font-weight: 800; color: #78909c; margin-right: 14px; }
+
+  /* collect */
+  .collectwrap { display: flex; flex-wrap: wrap; justify-content: center; max-width: 760px; }
+  .collectwrap .piece { width: 128px; height: 128px; }
+  .basket {
+    margin-top: 14px; background: #a9743f; color: #fff7e0; border-radius: 24px;
+    padding: 12px 34px; font-size: 24px; font-weight: 800; text-align: center;
+    box-shadow: inset 0 4px 12px rgba(0,0,0,0.35), 0 5px 0 rgba(0,0,0,0.25); min-width: 300px;
+  }
+  .basket .bcount { background: #ffd54f; color: #5d4037; border-radius: 999px; padding: 2px 16px; margin-left: 10px; }
+
+  /* palette / paint / mixer */
+  .palette { display: flex; flex-wrap: wrap; justify-content: center; max-width: 860px; margin-top: 12px; }
+  .pal {
+    width: 66px; height: 66px; min-height: 66px; border-radius: 50%; border: 0; margin: 6px;
+    box-shadow: inset 0 0 0 4px rgba(255,255,255,0.65), 0 4px 0 rgba(0,0,0,0.30);
+  }
+  .pal.selected { box-shadow: 0 0 0 6px #ffd54f, 0 4px 0 rgba(0,0,0,0.30); transform: scale(1.12); }
+  .paintwrap { background: #fffdf4; border-radius: 26px; padding: 10px; box-shadow: 0 6px 0 rgba(0,0,0,0.30); }
+  .paintwrap svg { display: block; max-width: 100%; height: auto; }
+  .mixrow { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .mixslot {
+    width: 138px; height: 138px; margin: 8px; border-radius: 50%; border: 0;
+    background: rgba(255,248,231,0.25); box-shadow: inset 0 0 0 5px rgba(255,247,224,0.6);
+    color: #fff7e0; font-size: 20px; font-weight: 800;
+  }
+  .mixop { color: #fff7e0; font-size: 46px; font-weight: 800; margin: 0 4px; }
+  .mixresult {
+    width: 168px; height: 168px; margin: 8px; border-radius: 50%;
+    background: rgba(255,248,231,0.25); box-shadow: inset 0 0 0 5px rgba(255,247,224,0.6);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff7e0; font-size: 24px; font-weight: 800; text-align: center;
+  }
+
+  /* puzzle */
+  .puzzleboard {
+    position: relative; width: 680px; max-width: 96%; height: 392px;
+    background: rgba(255,248,231,0.14); border-radius: 28px;
+    box-shadow: inset 0 0 0 4px rgba(255,247,224,0.35);
+  }
+  .pslot { position: absolute; display: flex; align-items: center; justify-content: center; }
+  .pslot svg { width: 100%; height: 100%; }
+
+  /* memory */
+  .memwrap { display: flex; flex-wrap: wrap; justify-content: center; max-width: 720px; }
+  .memcard {
+    width: 148px; height: 172px; margin: 9px; border: 0; border-radius: 24px;
+    background: #fff8e7; box-shadow: 0 6px 0 rgba(0,0,0,0.30);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .memcard.back { background: #2a9d8f; box-shadow: inset 0 0 0 6px rgba(255,255,255,0.35), 0 6px 0 rgba(0,0,0,0.30); }
+  .memcard.matched { box-shadow: 0 0 0 6px #66bb6a, 0 6px 0 rgba(0,0,0,0.30); opacity: 0.85; }
+
+  /* pattern / count / size */
+  .seqrow { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .seqitem {
+    width: 112px; height: 112px; margin: 7px; border-radius: 22px; background: #fff8e7;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.28); display: flex; align-items: center; justify-content: center;
+  }
+  .seqitem.ask { background: rgba(255,248,231,0.25); box-shadow: inset 0 0 0 5px #ffd54f; color: #ffd54f; font-size: 58px; font-weight: 800; }
+  .seqitem.filledq { background: #fff8e7; box-shadow: 0 0 0 6px #66bb6a; }
+  .countstage { display: flex; flex-wrap: wrap; justify-content: center; max-width: 720px; min-height: 150px; align-items: center; }
+  .countobj { width: 128px; height: 128px; margin: 6px; border: 0; background: rgba(255,248,231,0.16); border-radius: 24px; display: flex; align-items: center; justify-content: center; position: relative; }
+  .countobj.counted { background: #fff8e7; }
+  .countobj .cnum { position: absolute; top: -10px; right: -6px; width: 42px; height: 42px; border-radius: 50%; background: #ffd54f; color: #5d4037; font-weight: 800; font-size: 23px; line-height: 42px; display: none; }
+  .countobj.counted .cnum { display: block; }
+  .sizerow { display: flex; align-items: flex-end; justify-content: center; flex-wrap: wrap; }
+  .sizepiece { margin: 10px 16px; border: 0; background: #fff8e7; border-radius: 24px; box-shadow: 0 6px 0 rgba(0,0,0,0.30); display: flex; align-items: center; justify-content: center; position: relative; padding: 10px; }
+  .sizepiece .rank { position: absolute; top: -14px; right: -14px; width: 46px; height: 46px; border-radius: 50%; background: #ffd54f; color: #5d4037; font-size: 25px; font-weight: 800; line-height: 46px; text-align: center; box-shadow: 0 3px 0 rgba(0,0,0,0.3); display: none; }
+  .sizepiece.ranked .rank { display: block; }
+
+  /* focus setup chips */
+  .chiprow { display: flex; flex-wrap: wrap; justify-content: center; max-width: 900px; }
+  .chip {
+    min-width: 104px; min-height: 104px; margin: 8px; border: 0; border-radius: 24px;
+    background: #fff8e7; box-shadow: 0 5px 0 rgba(0,0,0,0.30);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 19px; font-weight: 800; color: #37474f; padding: 8px;
+  }
+  .chip.selected { box-shadow: 0 0 0 6px #ffd54f, 0 5px 0 rgba(0,0,0,0.30); }
+  .chip .cdot { width: 52px; height: 52px; border-radius: 50%; box-shadow: inset 0 0 0 3px rgba(0,0,0,0.15); margin-bottom: 5px; }
+
+  /* trace */
+  .tracewrap { background: #fffdf4; border-radius: 26px; padding: 8px; box-shadow: 0 6px 0 rgba(0,0,0,0.30); touch-action: none; }
+  .tracewrap svg { display: block; max-width: 100%; height: auto; touch-action: none; }
+
+  /* overlays */
+  .overlay {
+    position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 100;
+    background: rgba(10, 45, 48, 0.72); display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  .ovcard {
+    background: #fff8e7; border: 6px solid #ffd54f; border-radius: 36px; padding: 30px 38px; text-align: center;
+    box-shadow: 0 10px 0 rgba(0,0,0,0.35); max-width: 620px; width: 100%; position: relative; overflow: hidden;
+  }
+  .ovcard .big { font-size: 46px; font-weight: 800; color: #37474f; margin: 6px 0; }
+  .ovcard .sub { font-size: 21px; color: #78909c; margin-bottom: 14px; line-height: 1.5; }
+  .stars { font-size: 66px; color: #ffb300; letter-spacing: 8px; }
+  .confetti { position: absolute; top: -16px; width: 13px; height: 20px; border-radius: 3px; opacity: 0.95; }
+  .toast {
+    position: fixed; left: 50%; bottom: 34px; z-index: 120; transform: translateX(-50%);
+    background: #263238; color: #fff7e0; font-size: 20px; font-weight: 700;
+    border-radius: 999px; padding: 13px 30px; box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    max-width: 92%; text-align: center;
+  }
+
+  /* parent zone */
+  .parentScroll { flex: 1 1 auto; overflow-y: auto; padding: 6px 16px 30px 16px; }
+  .panel { background: #fff8e7; border-radius: 26px; padding: 20px 24px; margin: 14px auto; max-width: 920px; box-shadow: 0 6px 0 rgba(0,0,0,0.28); }
+  .panel h2 { margin: 0 0 12px 0; font-size: 24px; color: #175e63; }
+  .setrow { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 2px dashed #e0d6bd; flex-wrap: wrap; }
+  .setrow:last-child { border-bottom: 0; }
+  .setrow .slbl { font-size: 19px; font-weight: 700; color: #37474f; margin-right: 14px; }
+  .setrow .sdesc { font-size: 14px; color: #90a4ae; font-weight: 400; display: block; margin-top: 2px; }
+  .setrow select { font-size: 19px; font-weight: 700; padding: 10px 14px; border-radius: 14px; border: 3px solid #cfd8dc; background: #ffffff; color: #37474f; min-height: 52px; }
+  .togglebtn { border: 0; border-radius: 999px; min-height: 52px; padding: 8px 28px; font-size: 19px; font-weight: 800; background: #cfd8dc; color: #546e7a; }
+  .togglebtn.on { background: #66bb6a; color: #ffffff; }
+  .statrow { display: flex; align-items: center; padding: 6px 0; font-size: 17px; color: #37474f; }
+  .statrow .sname { width: 128px; flex: 0 0 auto; font-weight: 700; }
+  .statbar { flex: 1 1 auto; height: 20px; background: #eceff1; border-radius: 999px; overflow: hidden; margin: 0 12px; }
+  .statbar .fill { height: 100%; background: #2a9d8f; border-radius: 999px; }
+  .statrow .snum { width: 150px; flex: 0 0 auto; text-align: right; color: #78909c; font-size: 15px; }
+  .panel p { font-size: 16px; line-height: 1.7; color: #546e7a; margin: 6px 0; }
+  .dangerbtn { border: 0; border-radius: 999px; min-height: 54px; padding: 10px 30px; font-size: 19px; font-weight: 800; background: #ef9a9a; color: #7f1d1d; box-shadow: 0 4px 0 rgba(0,0,0,0.25); }
+
+
+  /* ---------- cartoon scene + mascot (original, program-drawn) ---------- */
+  .scene { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .scene svg { width: 100%; height: 100%; display: block; }
+  .topbar, .tabs, .homeScroll, .gamebar, .promptbar, .play, .parentScroll { position: relative; z-index: 1; }
+  .greet { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+  .greet .greetmascot { -webkit-flex: 0 0 auto; flex: 0 0 auto; margin-right: 10px; line-height: 0; }
+  .mascot { -webkit-flex: 0 0 auto; flex: 0 0 auto; margin-right: 10px; line-height: 0; animation: mascotBob 2.6s ease-in-out infinite; }
+  @keyframes mascotBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @-webkit-keyframes mascotBob { 0%,100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-5px); } }
+  .mascot { -webkit-animation: mascotBob 2.6s ease-in-out infinite; }
+  @keyframes happyBounce { 0% { transform: scale(1); } 35% { transform: scale(1.16) translateY(-7px); } 65% { transform: scale(0.96); } 100% { transform: scale(1); } }
+  @-webkit-keyframes happyBounce { 0% { -webkit-transform: scale(1); } 35% { -webkit-transform: scale(1.16) translateY(-7px); } 65% { -webkit-transform: scale(0.96); } 100% { -webkit-transform: scale(1); } }
+  .choice.right svg, .slot.filled svg, .pslot.filled svg, .linkitem.done svg {
+    animation: happyBounce 0.6s ease-out; -webkit-animation: happyBounce 0.6s ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mascot, .choice.right svg, .slot.filled svg, .pslot.filled svg, .linkitem.done svg { animation: none; -webkit-animation: none; }
+  }
+
+  /* link-up （連連看） */
+  .linkwrap { position: relative; width: 760px; max-width: 96%; display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; }
+  .linklines { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+  .linkcol { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; position: relative; z-index: 1; }
+  .linkitem {
+    width: 142px; height: 142px; margin: 9px 6px; border: 4px solid #ffffff; border-radius: 30px;
+    background: #fff8e7; box-shadow: 0 7px 0 rgba(0,0,0,0.30), inset 0 -6px 0 rgba(0,0,0,0.05);
+    display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
+  }
+  .linkitem.selected { box-shadow: 0 0 0 7px #ffd54f, 0 6px 0 rgba(0,0,0,0.30); }
+  .linkitem.done { box-shadow: 0 0 0 6px #66bb6a, 0 6px 0 rgba(0,0,0,0.30); opacity: 0.88; }
+
+  /* sorting bins （分類收納箱） */
+  .sortbins { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-justify-content: center; justify-content: center; margin-top: 14px; max-width: 98%; }
+  .sortbin {
+    width: 272px; min-height: 158px; margin: 8px 14px; border: 5px solid #ffffff; border-radius: 30px;
+    background: #fff8e7; box-shadow: inset 0 5px 14px rgba(0,0,0,0.22), 0 7px 0 rgba(0,0,0,0.28);
+    display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
+    -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
+    padding: 10px; text-align: center;
+  }
+  .sortbin .binlabel { font-size: 27px; font-weight: 800; color: #37474f; margin-top: 4px; }
+  .sortbin .bincount { white-space: nowrap; background: #ffd54f; color: #5d4037; border-radius: 999px; padding: 2px 18px; font-size: 20px; font-weight: 800; margin-top: 6px; }
+  .sortbin .binswatch { width: 54px; height: 54px; border-radius: 50%; box-shadow: inset 0 0 0 4px rgba(255,255,255,0.75), 0 3px 0 rgba(0,0,0,0.25); }
+
+  /* shape morph （形狀變變變） */
+  .morphstage {
+    width: 340px; max-width: 92%; min-height: 300px; border: 5px solid #ffffff; border-radius: 36px;
+    background: #fff8e7; box-shadow: 0 9px 0 rgba(0,0,0,0.30), inset 0 -8px 0 rgba(0,0,0,0.05);
+    display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
+    -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
+    padding: 12px;
+  }
+  .morphstage .morphname { font-size: 34px; font-weight: 800; color: #37474f; margin-top: 2px; }
+  .morphrow { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-justify-content: center; justify-content: center; margin-top: 12px; max-width: 860px; }
+  .morphchip {
+    width: 92px; min-height: 92px; margin: 6px; border: 4px solid #ffffff; border-radius: 24px;
+    background: #fff8e7; box-shadow: 0 5px 0 rgba(0,0,0,0.30);
+    display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
+    -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
+    font-size: 16px; font-weight: 800; color: #37474f; padding: 5px;
+  }
+  .morphchip.selected { box-shadow: 0 0 0 6px #ffd54f, 0 5px 0 rgba(0,0,0,0.30); }
+  @media (max-width: 560px) {
+    .mascot svg { width: 46px; height: 46px; }
+    .greet .greetmascot svg { width: 48px; height: 48px; }
+    .linkitem { width: 106px; height: 106px; margin: 6px 3px; }
+    .sortbin { width: 44%; min-height: 126px; margin: 6px; }
+    .sortbin .binlabel { font-size: 20px; }
+    .morphstage { min-height: 240px; }
+    .morphstage .morphname { font-size: 27px; }
+    .morphchip { width: 76px; min-height: 80px; margin: 4px; font-size: 14px; }
+  }
+
+  /* floating background shapes (decorative, slow drift) */
+  #bgShapes { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .bgshape { position: absolute; opacity: 0.13; animation: driftShape 26s ease-in-out infinite alternate; }
+  @keyframes driftShape {
+    from { transform: translateY(-14px) rotate(-6deg); }
+    to { transform: translateY(18px) rotate(8deg); }
+  }
+  #burstRoot { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 95; pointer-events: none; overflow: hidden; }
+  .burstStar {
+    position: absolute; left: 50%; top: 42%; font-weight: 800; line-height: 1;
+    transition: transform 0.85s ease-out, opacity 0.85s ease-out;
+  }
+
+  /* ---------- treasure hunt (camera) ---------- */
+  .camstage {
+    position: relative; width: 100%; max-width: 920px; flex: 1 1 auto; min-height: 280px;
+    background: #263238; border: 6px solid rgba(255,247,224,0.9); border-radius: 30px;
+    overflow: hidden; box-shadow: 0 8px 0 rgba(0,0,0,0.30);
+  }
+  .camstage video, .camstage img.photo {
+    position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover;
+  }
+  .camfallback {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    color: #fff7e0; font-size: 24px; font-weight: 700; line-height: 1.6; padding: 24px;
+  }
+  .targetbanner {
+    position: absolute; left: 14px; top: 14px; z-index: 5;
+    display: flex; align-items: center; background: rgba(255,248,231,0.96);
+    border: 4px solid #ffffff; border-radius: 999px; padding: 8px 26px 8px 10px;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.30);
+  }
+  .targetbanner .tswatch {
+    width: 52px; height: 52px; border-radius: 50%; margin-right: 14px;
+    box-shadow: inset 0 0 0 4px rgba(255,255,255,0.8), 0 3px 0 rgba(0,0,0,0.25);
+  }
+  .targetbanner .tname { font-size: 32px; font-weight: 800; color: #37474f; }
+  .detectlbl {
+    position: absolute; left: 14px; bottom: 14px; z-index: 5;
+    background: rgba(38,50,56,0.82); color: #fff7e0; font-size: 17px; font-weight: 700;
+    border-radius: 999px; padding: 8px 20px; max-width: 92%;
+  }
+  .reticle {
+    position: absolute; left: 50%; top: 50%; width: 250px; height: 250px; margin: -125px 0 0 -125px;
+    border-radius: 50%; border: 9px solid rgba(255,255,255,0.95); z-index: 4;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35), inset 0 0 0 4px rgba(0,0,0,0.12);
+  }
+  .reticle::after {
+    content: ""; position: absolute; right: -30px; bottom: -62px; width: 28px; height: 88px;
+    background: #ffffff; border-radius: 14px; transform: rotate(-45deg);
+    box-shadow: 0 5px 10px rgba(0,0,0,0.35);
+  }
+  .reticle svg.ring {
+    position: absolute; left: -9px; top: -9px; width: 250px; height: 250px; transform: rotate(-90deg);
+  }
+  .reticle .centerdot {
+    position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px;
+    border-radius: 50%; background: rgba(255,255,255,0.9); box-shadow: 0 0 0 3px rgba(0,0,0,0.25);
+  }
+  .photoframe {
+    position: absolute; left: 30%; top: 20%; width: 40%; height: 60%; z-index: 4;
+    border: 5px dashed rgba(255,255,255,0.92); border-radius: 26px;
+    box-shadow: 0 0 0 3px rgba(0,0,0,0.18);
+  }
+  .cambtns { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; margin-top: 12px; }
+  .smallbtn {
+    border: 3px solid #ffffff; border-radius: 999px; min-height: 54px; padding: 8px 26px; margin: 5px;
+    background: #fff7e0; color: #175e63; font-size: 20px; font-weight: 800;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.30);
+  }
+  .smallbtn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.30); }
+  .smallbtn.skip { background: rgba(255,247,224,0.35); color: #fff7e0; border-color: rgba(255,247,224,0.6); font-size: 17px; min-height: 48px; }
+  .treasurecard {
+    background: #fff8e7; border: 5px solid #ffffff; border-radius: 32px;
+    padding: 24px 34px; text-align: center; max-width: 760px; width: 100%;
+    box-shadow: 0 9px 0 rgba(0,0,0,0.30); overflow-y: auto; max-height: 100%;
+  }
+  .treasurecard .big { font-size: 40px; font-weight: 800; color: #37474f; margin: 8px 0; }
+  .treasurecard p { font-size: 20px; line-height: 1.65; color: #546e7a; margin: 8px 0; }
+  .errcard { text-align: left; }
+  .errcard .big { text-align: center; }
+  .errcard p { font-size: 18px; }
+  .errcard .btnrow { text-align: center; margin-top: 10px; }
+  @media (orientation: portrait) {
+    .reticle { width: 210px; height: 210px; margin: -105px 0 0 -105px; }
+    .reticle svg.ring { width: 210px; height: 210px; }
+  }
+  @media (max-width: 560px) {
+    .reticle { width: 168px; height: 168px; margin: -84px 0 0 -84px; border-width: 7px; }
+    .reticle svg.ring { width: 168px; height: 168px; left: -7px; top: -7px; }
+    .reticle::after { display: none; }
+    .targetbanner .tname { font-size: 23px; }
+    .targetbanner .tswatch { width: 40px; height: 40px; }
+    .detectlbl { font-size: 14px; }
+    .treasurecard { padding: 18px 20px; }
+    .treasurecard .big { font-size: 30px; }
+    .treasurecard p { font-size: 17px; }
+    .errcard p { font-size: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bgshape { animation: none; }
+    .burstStar { transition: none; }
+  }
+
+  /* animations */
+  @keyframes pulseHint { 0% { transform: scale(1); } 50% { transform: scale(1.13); } 100% { transform: scale(1); } }
+  .hinting { animation: pulseHint 0.55s ease-in-out 4; box-shadow: 0 0 0 7px #ffd54f, 0 6px 0 rgba(0,0,0,0.30) !important; }
+  @keyframes shakeIt { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-9px); } 75% { transform: translateX(9px); } }
+  .shaking { animation: shakeIt 0.32s ease-in-out 2; }
+  @keyframes popIn { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+  .popin { animation: popIn 0.35s ease-out; }
+  @keyframes bounceStar { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+  .stars span { display: inline-block; animation: bounceStar 0.7s ease-in-out infinite; }
+  @keyframes fallDown { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(430px) rotate(560deg); opacity: 0.15; } }
+  @keyframes wiggle { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  .wiggle { animation: wiggle 0.5s ease-in-out 3; }
+  @media (prefers-reduced-motion: reduce) {
+    .hinting, .shaking, .popin, .stars span, .wiggle { animation: none; }
+  }
+
+  /* portrait tablet 800x1280 and phones */
+  @media (orientation: portrait) {
+    .card { width: 44%; margin: 8px; }
+    .slot, .piece { width: 138px; height: 138px; }
+    .choice { width: 150px; height: 150px; }
+    .puzzleboard { height: 368px; }
+    .prompt { font-size: 27px; }
+  }
+  @media (max-width: 560px) {
+    .topbar .greet { font-size: 23px; }
+    .topbar .greet small { font-size: 13px; }
+    .iconbtn { font-size: 26px; width: 48px; height: 48px; min-height: 48px; font-size: 21px; margin-left: 8px; }
+    .tabbtn { font-size: 18px; padding: 8px 18px; min-height: 48px; }
+    .card { width: 46%; margin: 6px; padding: 12px 8px; }
+    .card .icon { height: 70px; }
+    .card .cname { font-size: 20px; }
+    .card .cdesc { font-size: 13px; min-height: 36px; }
+    .gametitle { display: none; }
+    .backbtn { min-height: 48px; font-size: 18px; padding: 6px 14px; white-space: nowrap; }
+    .prompt { font-size: 22px; padding: 8px 20px; }
+    .slot, .piece { width: 104px; height: 104px; margin: 6px; }
+    .slot.big { width: 140px; height: 140px; }
+    .choice { width: 112px; height: 112px; margin: 7px; }
+    .numbtn { width: 92px; height: 92px; font-size: 48px; }
+    .collectwrap .piece { width: 96px; height: 96px; }
+    .memcard { width: 104px; height: 122px; margin: 6px; }
+    .seqitem { width: 82px; height: 82px; margin: 5px; }
+    .countobj { width: 96px; height: 96px; }
+    .pal { width: 54px; height: 54px; min-height: 54px; }
+    .mixslot { width: 104px; height: 104px; }
+    .mixresult { width: 126px; height: 126px; }
+    .dot { width: 15px; height: 15px; margin-left: 6px; }
+    .ovcard .big { font-size: 34px; }
+    .paintwrap svg { max-width: 100%; }
+    .puzzleboard { height: 300px; }
+    .chip { min-width: 82px; min-height: 88px; margin: 6px; font-size: 16px; }
+    .statrow .sname { width: 96px; }
+    .statrow .snum { width: 110px; }
+  }
+
+  /* phone: keep last card row clear of the shell bottom bar, un-squeeze greeting */
+  .homeScroll { padding-bottom: 96px; }
+  .play { padding-bottom: 84px; }
+  @media (max-width: 560px) {
+    .topbar { padding-left: 10px; padding-right: 10px; }
+    .topbar .greet { font-size: 20px; letter-spacing: 0; white-space: nowrap; }
+    .topbar .greet small { font-size: 11.5px; white-space: nowrap; }
+    .greet .greetmascot { margin-right: 4px; }
+    .greet .greetmascot svg { width: 44px; height: 44px; }
+  }
+
+  /* ---------- old-browser compat: -webkit- flex / transform / animation ---------- */
+  #app, .topbar, .tabs, .homeScroll, .cards, .card .icon, .gamebar, .dots, .promptbar,
+  .play, .tray, .slot, .piecerow, .piece, .choice, .samplebox, .collectwrap, .palette,
+  .mixrow, .mixresult, .pslot, .memwrap, .memcard, .seqrow, .seqitem, .countstage,
+  .countobj, .sizerow, .sizepiece, .chiprow, .chip, .overlay, .setrow, .statrow,
+  .camfallback, .targetbanner, .cambtns { display: -webkit-flex; display: flex; }
+  #app, .play, .chip { -webkit-flex-direction: column; }
+  .topbar, .setrow { -webkit-justify-content: space-between; }
+  .tabs, .cards, .card .icon, .promptbar, .play, .tray, .slot, .piecerow, .piece,
+  .choice, .collectwrap, .palette, .mixrow, .mixresult, .pslot, .memwrap, .memcard,
+  .seqrow, .seqitem, .countstage, .countobj, .sizerow, .sizepiece, .chiprow, .chip,
+  .overlay, .camfallback, .targetbanner, .cambtns { -webkit-justify-content: center; }
+  .topbar, .card .icon, .gamebar, .dots, .promptbar, .play, .tray, .slot, .piecerow,
+  .piece, .choice, .samplebox, .mixrow, .mixresult, .pslot, .memcard, .seqrow,
+  .seqitem, .countstage, .countobj, .chip, .overlay, .setrow, .statrow, .camfallback,
+  .targetbanner, .cambtns { -webkit-align-items: center; }
+  .tabs, .cards, .tray, .piecerow, .collectwrap, .palette, .mixrow, .memwrap, .seqrow,
+  .countstage, .sizerow, .chiprow, .setrow, .cambtns { -webkit-flex-wrap: wrap; }
+  .cards { -webkit-align-content: center; text-align: center; }
+  .sizerow { -webkit-align-items: flex-end; }
+  .homeScroll, .play, .parentScroll, .camstage, .statbar { -webkit-flex: 1 1 auto; }
+  .homeScroll, .parentScroll { min-height: 0; }
+  .topbar, .tabs, .gamebar, .promptbar, .statrow .sname, .statrow .snum { -webkit-flex: 0 0 auto; }
+  .card, .piece, .choice { vertical-align: top; }
+  .slot { text-align: center; }
+  .iconbtn:active, .tabbtn:active, .backbtn:active, .bigbtn:active, .smallbtn:active { -webkit-transform: translateY(4px); }
+  .card:active { -webkit-transform: translateY(6px); }
+  .choice:active { -webkit-transform: translateY(3px); }
+  .piece.selected { -webkit-transform: scale(1.06); }
+  .pal.selected { -webkit-transform: scale(1.12); }
+  .toast { -webkit-transform: translateX(-50%); }
+  .prompt::after { -webkit-transform: rotate(45deg); }
+  .reticle::after { -webkit-transform: rotate(-45deg); }
+  .reticle svg.ring { -webkit-transform: rotate(-90deg); }
+  .burstStar { -webkit-transition: -webkit-transform 0.85s ease-out, opacity 0.85s ease-out; }
+  .bgshape { -webkit-animation: driftShape 26s ease-in-out infinite alternate; }
+  .hinting { -webkit-animation: pulseHint 0.55s ease-in-out 4; }
+  .shaking { -webkit-animation: shakeIt 0.32s ease-in-out 2; }
+  .popin { -webkit-animation: popIn 0.35s ease-out; }
+  .stars span { -webkit-animation: bounceStar 0.7s ease-in-out infinite; }
+  .wiggle { -webkit-animation: wiggle 0.5s ease-in-out 3; }
+  @-webkit-keyframes driftShape { from { -webkit-transform: translateY(-14px) rotate(-6deg); } to { -webkit-transform: translateY(18px) rotate(8deg); } }
+  @-webkit-keyframes pulseHint { 0% { -webkit-transform: scale(1); } 50% { -webkit-transform: scale(1.13); } 100% { -webkit-transform: scale(1); } }
+  @-webkit-keyframes shakeIt { 0%,100% { -webkit-transform: translateX(0); } 25% { -webkit-transform: translateX(-9px); } 75% { -webkit-transform: translateX(9px); } }
+  @-webkit-keyframes popIn { 0% { -webkit-transform: scale(0.6); opacity: 0; } 70% { -webkit-transform: scale(1.08); opacity: 1; } 100% { -webkit-transform: scale(1); opacity: 1; } }
+  @-webkit-keyframes bounceStar { 0%,100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-16px); } }
+  @-webkit-keyframes fallDown { 0% { -webkit-transform: translateY(0) rotate(0deg); opacity: 1; } 100% { -webkit-transform: translateY(430px) rotate(560deg); opacity: 0.15; } }
+  @-webkit-keyframes wiggle { 0%,100% { -webkit-transform: rotate(-4deg); } 50% { -webkit-transform: rotate(4deg); } }
+
+  /* ---------- static boot skeleton (shown if JS is disabled/blocked) ---------- */
+  .bootwrap { height: 100%; overflow-y: auto; padding: 20px 16px; }
+  .bootbox {
+    max-width: 780px; margin: 0 auto; background: #fff8e7; border: 5px solid #ffffff;
+    border-radius: 32px; padding: 26px 34px 30px 34px; text-align: center;
+    box-shadow: 0 9px 0 rgba(0,0,0,0.30); color: #37474f;
+  }
+  .bootbox .bshapes { margin-bottom: 4px; }
+  .bootbox .bshapes svg { margin: 0 6px; vertical-align: middle; }
+  .bootbox .btitle { font-size: 42px; font-weight: 800; color: #175e63; }
+  .bootbox .bload { font-size: 25px; font-weight: 800; color: #e65100; margin: 10px 0 14px 0; }
+  .bootbox .bsub { font-size: 20px; line-height: 1.7; color: #455a64; text-align: left; }
+  .bootbox .bsub p { margin: 10px 0; }
+  .bootbox .bsub b { color: #175e63; }
+  #errBar {
+    position: fixed; left: 0; top: 0; right: 0; z-index: 999; display: none;
+    background: #b71c1c; color: #ffffff; font-size: 15px; line-height: 1.55;
+    padding: 10px 52px 10px 16px; word-break: break-all;
+  }
+  #errBar button {
+    position: absolute; right: 10px; top: 8px; width: 34px; height: 34px;
+    border: 2px solid #ffffff; border-radius: 10px; background: rgba(255,255,255,0.15);
+    color: #ffffff; font-size: 17px; font-weight: 800;
+  }
+  @media (max-width: 560px) {
+    .bootbox { padding: 20px 20px 24px 20px; }
+    .bootbox .btitle { font-size: 32px; }
+    .bootbox .bload { font-size: 21px; }
+    .bootbox .bsub { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<div id="bgShapes" aria-hidden="true">
+  <svg class="bgshape" style="left:3%;top:6%" width="110" height="110" viewBox="0 0 100 100"><path d="M50,4 L62,37 L97,37 L69,58 L80,93 L50,72 L20,93 L31,58 L3,37 L38,37 Z" fill="#ffd54f"/></svg>
+  <svg class="bgshape" style="left:88%;top:9%;animation-delay:-6s" width="92" height="92" viewBox="0 0 100 100"><path d="M50,7 a43,43 0 1,0 0.01,0 Z" fill="#ec407a"/></svg>
+  <svg class="bgshape" style="left:5%;top:76%;animation-delay:-12s" width="104" height="104" viewBox="0 0 100 100"><path d="M50,11 L91,85 H9 Z" fill="#66bb6a"/></svg>
+  <svg class="bgshape" style="left:89%;top:72%;animation-delay:-3s" width="98" height="98" viewBox="0 0 100 100"><path d="M50,89 C19,63 7,45 7,28 C7,13 18,5 30,5 C40,5 47,11 50,20 C53,11 60,5 70,5 C82,5 93,13 93,28 C93,45 81,63 50,89 Z" fill="#f48fb1"/></svg>
+  <svg class="bgshape" style="left:44%;top:2%;animation-delay:-9s;opacity:0.09" width="72" height="72" viewBox="0 0 100 100"><path d="M50,5 L91,50 L50,95 L9,50 Z" fill="#64b5f6"/></svg>
+  <svg class="bgshape" style="left:68%;top:86%;animation-delay:-15s;opacity:0.10" width="82" height="82" viewBox="0 0 100 100"><path d="M14,14 H86 V86 H14 Z" fill="#ffb74d"/></svg>
+  <svg class="bgshape" style="left:15%;top:42%;animation-delay:-18s;opacity:0.09" width="58" height="58" viewBox="0 0 100 100"><path d="M50,7 a43,43 0 1,0 0.01,0 Z" fill="#64b5f6"/></svg>
+  <svg class="bgshape" style="left:81%;top:42%;animation-delay:-21s;opacity:0.10" width="66" height="66" viewBox="0 0 100 100"><path d="M50,4 L62,37 L97,37 L69,58 L80,93 L50,72 L20,93 L31,58 L3,37 L38,37 Z" fill="#fff176"/></svg>
+</div>
+<div id="errBar"><span id="errText"></span><button onclick="document.getElementById('errBar').style.display='none'" aria-label="關閉錯誤訊息">✕</button></div>
+<div id="app"><div class="bootwrap"><div class="bootbox">
+  <div class="bshapes" aria-hidden="true"><svg width="64" height="64" viewBox="0 0 100 100"><path d="M50,7 a43,43 0 1,0 0.01,0 Z" fill="#e53935"/></svg><svg width="64" height="64" viewBox="0 0 100 100"><path d="M50,11 L91,85 H9 Z" fill="#fdd835"/></svg><svg width="64" height="64" viewBox="0 0 100 100"><path d="M50,4 L62,37 L97,37 L69,58 L80,93 L50,72 L20,93 L31,58 L3,37 L38,37 Z" fill="#43a047"/></svg></div>
+  <div class="btitle">顏色形狀配對</div>
+  <div class="bload" id="bootLoad">遊戲載入中…</div>
+  <div class="bsub">
+    <p><b>給大人看：</b>如果畫面一直停在這一頁，表示目前開啟這個檔案的程式（例如檔案管理員內建的 HTML 檢視器）沒有執行遊戲程式。請改用 <b>Chrome</b> 開啟這個檔案：</p>
+    <p>方法一：在檔案管理員<b>長按</b>這個 HTML 檔案 →「開啟方式」→ 選 <b>Chrome</b>。</p>
+    <p>方法二：先打開 Chrome，在網址列輸入 <b>file:///sdcard/Download/檔名.html</b>（把「檔名」換成這個檔案的實際名稱）。</p>
+    <p>用 Chrome 開啟後會直接進遊戲首頁，不用網路也可以玩。</p>
+  </div>
+</div></div></div>
+<div id="overlayRoot"></div>
+<div id="toastRoot"></div>
+<div id="burstRoot" aria-hidden="true"></div>
+
+<script>
+/* 錯誤顯示與載入看門狗：獨立小段，舊瀏覽器也跑得動 */
+window.__booted = false;
+window.__showErr = function (msg) {
+  try {
+    var b = document.getElementById("errBar"), t = document.getElementById("errText");
+    if (!b || !t) return;
+    var text = "程式出錯，請截圖給大人看：" + msg;
+    if (typeof t.textContent !== "undefined") t.textContent = text; else t.innerHTML = text;
+    b.style.display = "block";
+  } catch (e) {}
+};
+window.onerror = function (message, source, line) {
+  window.__showErr(String(message) + (line ? "（第 " + line + " 行）" : ""));
+  return false;
+};
+setTimeout(function () {
+  if (!window.__booted) {
+    var l = document.getElementById("bootLoad");
+    if (l) l.innerHTML = "還沒載入完成，請照下面方法改用 Chrome 開啟";
+  }
+}, 4000);
+</script>
+<script>
+/* ============================================================
+   顏色形狀配對 App（原創實作）
+   給 3 歲幼兒的顏色／形狀配對練習，20 種玩法合一（含鏡頭顏色尋寶）。
+   ES5 相容寫法，可離線以單一 HTML 檔在舊平板瀏覽器開啟。
+   ============================================================ */
+
+var BOOT_HTML = "";
+try { BOOT_HTML = document.getElementById("app").innerHTML; } catch (e) {}
+
+/* ---------- 基本資料 ---------- */
+var COLORS = [
+  { id: "red",    name: "紅色", hex: "#e53935" },
+  { id: "orange", name: "橘色", hex: "#fb8c00" },
+  { id: "yellow", name: "黃色", hex: "#fdd835" },
+  { id: "green",  name: "綠色", hex: "#43a047" },
+  { id: "blue",   name: "藍色", hex: "#1e88e5" },
+  { id: "purple", name: "紫色", hex: "#8e24aa" },
+  { id: "pink",   name: "粉紅色", hex: "#ec407a" },
+  { id: "brown",  name: "咖啡色", hex: "#6d4c41" },
+  { id: "black",  name: "黑色", hex: "#263238" },
+  { id: "white",  name: "白色", hex: "#ffffff" },
+  { id: "gray",   name: "灰色", hex: "#9e9e9e" }
+];
+var SHAPES = [
+  { id: "circle",     name: "圓形",   d: "M50,7 a43,43 0 1,0 0.01,0 Z" },
+  { id: "square",     name: "正方形", d: "M14,14 H86 V86 H14 Z" },
+  { id: "triangle",   name: "三角形", d: "M50,11 L91,85 H9 Z" },
+  { id: "rectangle",  name: "長方形", d: "M7,27 H93 V73 H7 Z" },
+  { id: "oval",       name: "橢圓形", d: "M50,17 a43,33 0 1,0 0.01,0 Z" },
+  { id: "diamond",    name: "菱形",   d: "M50,5 L91,50 L50,95 L9,50 Z" },
+  { id: "star",       name: "星形",   d: "M50,4 L62,37 L97,37 L69,58 L80,93 L50,72 L20,93 L31,58 L3,37 L38,37 Z" },
+  { id: "heart",      name: "愛心形", d: "M50,89 C19,63 7,45 7,28 C7,13 18,5 30,5 C40,5 47,11 50,20 C53,11 60,5 70,5 C82,5 93,13 93,28 C93,45 81,63 50,89 Z" },
+  { id: "semicircle", name: "半圓形", d: "M7,79 A43,43 0 0,1 93,79 Z" },
+  { id: "trapezoid",  name: "梯形",   d: "M28,19 H72 L93,81 H7 Z" },
+  { id: "cross",      name: "十字形", d: "M37,7 H63 V37 H93 V63 H63 V93 H37 V63 H7 V37 H37 Z" }
+];
+var TABS = ["配對工坊", "顏色遊戲", "小小挑戰"];
+var MODES = [
+  { id: "shape",   tab: 0, name: "形狀鑲嵌",   desc: "把形狀放進對的洞洞裡" },
+  { id: "color",   tab: 0, name: "顏色鑲嵌",   desc: "把顏色放進對的洞洞裡" },
+  { id: "dual",    tab: 0, name: "顏色加形狀", desc: "找同時對的顏色和形狀" },
+  { id: "focus",   tab: 0, name: "重點練習",   desc: "只練一種顏色或形狀" },
+  { id: "picture", tab: 0, name: "形狀拼圖畫", desc: "把形狀拼成一幅圖" },
+  { id: "morph",   tab: 0, name: "形狀變變變", desc: "點形狀，變成生活物品" },
+  { id: "collect", tab: 1, name: "收集顏色",   desc: "把指定顏色收進籃子" },
+  { id: "friend",  tab: 1, name: "同色找朋友", desc: "找和範例一樣的顏色" },
+  { id: "paint",   tab: 1, name: "填色畫畫",   desc: "點顏色，再點圖畫上色" },
+  { id: "trace",   tab: 1, name: "描形狀",     desc: "用手指沿著線走一圈" },
+  { id: "mixer",   tab: 1, name: "變色機",     desc: "兩個顏色混在一起變什麼" },
+  { id: "treasure", tab: 1, name: "顏色尋寶",   desc: "用鏡頭找家裡的顏色" },
+  { id: "sort",    tab: 1, name: "分類收納箱", desc: "把東西分進兩個箱子" },
+  { id: "puzzle",  tab: 2, name: "拼圖小屋",   desc: "把形狀拼到輪廓位置" },
+  { id: "count",   tab: 2, name: "數一數",     desc: "數數看有幾個，選數字" },
+  { id: "size",    tab: 2, name: "大小排排站", desc: "照大小順序點一點" },
+  { id: "pattern", tab: 2, name: "規律接龍",   desc: "猜猜下一個是什麼" },
+  { id: "memory",  tab: 2, name: "記憶翻牌",   desc: "翻出兩張一樣的牌" },
+  { id: "link",    tab: 2, name: "連連看",     desc: "點左右兩邊一樣的" },
+  { id: "odd",     tab: 2, name: "找不同",     desc: "哪一個不一樣？" }
+];
+var MIX_MAP = {
+  "red+yellow": "orange", "blue+red": "purple", "blue+yellow": "green",
+  "red+white": "pink", "black+white": "gray", "green+red": "brown",
+  "blue+orange": "brown", "purple+yellow": "brown", "green+purple": "brown",
+  "orange+purple": "brown", "black+red": "brown", "black+yellow": "brown",
+  "black+blue": "purple", "black+green": "green", "blue+white": "blue",
+  "green+white": "green", "yellow+white": "yellow", "orange+white": "orange",
+  "purple+white": "pink", "brown+white": "brown", "gray+white": "gray",
+  "orange+yellow": "orange", "green+yellow": "green", "blue+green": "blue",
+  "pink+red": "red", "pink+yellow": "orange", "pink+blue": "purple",
+  "gray+red": "brown", "brown+yellow": "brown", "brown+red": "brown"
+};
+
+/* ---------- 設定與進度（localStorage，失敗退回記憶體） ---------- */
+var store = { ok: false };
+try {
+  window.localStorage.setItem("__t", "1"); window.localStorage.removeItem("__t"); store.ok = true;
+} catch (e) { store.ok = false; }
+function saveData(key, val) {
+  if (!store.ok) return;
+  try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+function loadData(key) {
+  if (!store.ok) return null;
+  try { var s = window.localStorage.getItem(key); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+}
+
+var settings = { options: 0, focusColor: "red", focusShape: "circle", sound: true, voice: true, remind: 10 };
+var stats = null;
+function emptyStats() {
+  var s = { modes: {}, colors: {}, shapes: {} }, i;
+  for (i = 0; i < MODES.length; i++) s.modes[MODES[i].id] = { played: 0, correct: 0, wrong: 0 };
+  for (i = 0; i < COLORS.length; i++) s.colors[COLORS[i].id] = { seen: 0, correct: 0 };
+  for (i = 0; i < SHAPES.length; i++) s.shapes[SHAPES[i].id] = { seen: 0, correct: 0 };
+  return s;
+}
+(function initData() {
+  try {
+  var sv = loadData("cs_settings"), st = loadData("cs_stats"), k;
+  if (sv) { for (k in settings) { if (typeof sv[k] !== "undefined") settings[k] = sv[k]; } }
+  stats = emptyStats();
+  if (st) {
+    var merge = function (dst, src) { var id; if (!src) return; for (id in dst) { if (src[id]) dst[id] = src[id]; } };
+    merge(stats.modes, st.modes); merge(stats.colors, st.colors); merge(stats.shapes, st.shapes);
+  }
+  } catch (e) { if (!stats) stats = emptyStats(); }
+})();
+function persist() { saveData("cs_settings", settings); saveData("cs_stats", stats); }
+
+/* ---------- 小工具 ---------- */
+function $(id) { return document.getElementById(id); }
+function rand(n) { return Math.floor(Math.random() * n); }
+function shuffle(a) {
+  var i, j, t;
+  for (i = a.length - 1; i > 0; i--) { j = rand(i + 1); t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function pick(a) { return a[rand(a.length)]; }
+function sample(a, n, excludeId) {
+  var pool = [], i, out = [];
+  for (i = 0; i < a.length; i++) { if (a[i].id !== excludeId) pool.push(a[i]); }
+  shuffle(pool);
+  for (i = 0; i < n && i < pool.length; i++) out.push(pool[i]);
+  return out;
+}
+function colorById(id) { var i; for (i = 0; i < COLORS.length; i++) if (COLORS[i].id === id) return COLORS[i]; return COLORS[0]; }
+function shapeById(id) { var i; for (i = 0; i < SHAPES.length; i++) if (SHAPES[i].id === id) return SHAPES[i]; return SHAPES[0]; }
+function modeById(id) { var i; for (i = 0; i < MODES.length; i++) if (MODES[i].id === id) return MODES[i]; return MODES[0]; }
+function ancestorWith(el, cls) {
+  var n = el;
+  while (n && n !== document.body) {
+    if (n.className && typeof n.className === "string" && (" " + n.className + " ").indexOf(" " + cls + " ") >= 0) return n;
+    n = n.parentNode;
+  }
+  return null;
+}
+function ancestorAttr(el, attr) {
+  var n = el;
+  while (n && n !== document.body) {
+    if (n.getAttribute && n.getAttribute(attr)) return n;
+    n = n.parentNode;
+  }
+  return null;
+}
+function shapeSVG(shapeId, fill, size, stroke, dash) {
+  var s = shapeById(shapeId);
+  var st = stroke ? ' stroke="' + stroke + '" stroke-width="4"' : ' stroke="rgba(0,0,0,0.18)" stroke-width="3"';
+  var da = dash ? ' stroke-dasharray="7 6"' : "";
+  var face = "";
+  /* 卡通化：夠大的實心形狀積木加笑臉與腮紅（輪廓/灰色剪影不加） */
+  if (size >= 72 && fill.indexOf("rgba") < 0 && fill !== "#cfd8dc") {
+    var dy = shapeId === "triangle" ? 9 : shapeId === "semicircle" ? 13 : shapeId === "trapezoid" ? 7 : shapeId === "heart" ? -3 : 0;
+    var ink = fill === "#263238" ? "#ffffff" : "#263238";
+    face = '<circle cx="28" cy="' + (58 + dy) + '" r="6.5" fill="#ff8a80" opacity="0.55"/>' +
+      '<circle cx="72" cy="' + (58 + dy) + '" r="6.5" fill="#ff8a80" opacity="0.55"/>' +
+      '<circle cx="38" cy="' + (45 + dy) + '" r="4.6" fill="' + ink + '"/>' +
+      '<circle cx="62" cy="' + (45 + dy) + '" r="4.6" fill="' + ink + '"/>' +
+      '<circle cx="39.6" cy="' + (43.4 + dy) + '" r="1.5" fill="#ffffff"/>' +
+      '<circle cx="63.6" cy="' + (43.4 + dy) + '" r="1.5" fill="#ffffff"/>' +
+      '<path d="M38,' + (58 + dy) + ' Q50,' + (70 + dy) + ' 62,' + (58 + dy) + '" fill="none" stroke="' + ink + '" stroke-width="4" stroke-linecap="round"/>';
+  }
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true"><path d="' + s.d + '" fill="' + fill + '"' + st + da + ' stroke-linejoin="round"/>' + face + "</svg>";
+}
+function outlineSVG(shapeId, size, strokeColor) {
+  return shapeSVG(shapeId, "rgba(255,248,231,0.10)", size, strokeColor || "rgba(255,247,224,0.75)", true);
+}
+
+/* ---------- 聲音與語音 ---------- */
+var audioCtx = null;
+function beep(freq, dur, delay, type) {
+  if (!settings.sound) return;
+  try {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime + (delay || 0);
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  } catch (e) {}
+}
+function soundGood() { beep(659, 0.16, 0); beep(880, 0.22, 0.13); }
+function soundGreat() { beep(523, 0.16, 0); beep(659, 0.16, 0.14); beep(784, 0.16, 0.28); beep(1047, 0.34, 0.42); }
+function soundSoft() { beep(330, 0.18, 0, "triangle"); }
+function soundPop() { beep(740, 0.09, 0, "triangle"); }
+
+function speak(text) {
+  if (!settings.voice || !text) return;
+  try {
+    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "zh-TW"; u.rate = 0.92; u.pitch = 1.05;
+    var vs = window.speechSynthesis.getVoices(), i;
+    for (i = 0; i < vs.length; i++) {
+      if (vs[i].lang && vs[i].lang.toLowerCase().indexOf("zh") === 0) { u.voice = vs[i]; break; }
+    }
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ---------- 全域遊戲狀態 ---------- */
+var G = {
+  screen: "home", tab: 0, mode: null, round: 0, total: 5,
+  wrongThis: 0, busy: false, selected: null,
+  promptText: "", promptSpeak: "",
+  dropHandler: null, pieceTap: null, choiceHandler: null,
+  lastTarget: "", suppressClickUntil: 0,
+  data: {}
+};
+var sessionStart = new Date().getTime();
+
+function optCount() {
+  if (settings.options > 0) return settings.options;
+  if (G.round < 2) return 2;
+  if (G.round < 4) return 3;
+  return 4;
+}
+function toast(msg, ms) {
+  var root = $("toastRoot");
+  root.innerHTML = '<div class="toast">' + msg + "</div>";
+  setTimeout(function () { root.innerHTML = ""; }, ms || 2600);
+}
+function bumpStat(colorId, shapeId, correct) {
+  if (G.mode && stats.modes[G.mode]) {
+    if (correct) stats.modes[G.mode].correct++; else stats.modes[G.mode].wrong++;
+  }
+  if (colorId && stats.colors[colorId]) { stats.colors[colorId].seen++; if (correct) stats.colors[colorId].correct++; }
+  if (shapeId && stats.shapes[shapeId]) { stats.shapes[shapeId].seen++; if (correct) stats.shapes[shapeId].correct++; }
+  persist();
+}
+var PRAISE = ["好棒！", "答對了！", "你好厲害！", "太棒了！"];
+function markCorrect(colorId, shapeId, sayText) {
+  setMascot(Math.random() < 0.5 ? "cheer" : "thumb");
+  bumpStat(colorId, shapeId, true);
+  G.wrongThis = 0;
+  soundGood();
+  burstStars();
+  speak(sayText || pick(PRAISE));
+}
+function markWrong(colorId, shapeId, hintEl, hintText) {
+  setMascot("comfort");
+  bumpStat(colorId, shapeId, false);
+  G.wrongThis++;
+  soundSoft();
+  if (G.wrongThis >= 2 && hintEl) {
+    setMascot("think");
+    hintEl.className += " hinting";
+    setTimeout(function () { hintEl.className = hintEl.className.replace(" hinting", ""); }, 2400);
+    speak(hintText || "看這裡，試試看這個");
+    G.wrongThis = 0;
+  } else {
+    speak("再想一想");
+  }
+}
+function shake(el) {
+  if (!el) return;
+  el.className += " shaking";
+  setTimeout(function () { el.className = el.className.replace(" shaking", ""); }, 700);
+}
+function burstStars() {
+  try {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  } catch (e) {}
+  var root = $("burstRoot");
+  if (!root) return;
+  var cols = ["#e53935", "#fdd835", "#43a047", "#1e88e5", "#ec407a", "#fb8c00"];
+  var i;
+  for (i = 0; i < 10; i++) {
+    (function () {
+      var sp = document.createElement("span");
+      sp.className = "burstStar";
+      sp.innerHTML = Math.random() < 0.6 ? "★" : "●";
+      sp.style.color = cols[rand(cols.length)];
+      sp.style.fontSize = (20 + rand(20)) + "px";
+      sp.style.opacity = "1";
+      root.appendChild(sp);
+      var dx = rand(461) - 230, dy = rand(301) - 190, rot = rand(241) - 120;
+      setTimeout(function () {
+        sp.style.webkitTransform = "translate(" + dx + "px," + dy + "px) rotate(" + rot + "deg) scale(1.25)";
+        sp.style.transform = "translate(" + dx + "px," + dy + "px) rotate(" + rot + "deg) scale(1.25)";
+        sp.style.opacity = "0";
+      }, 30);
+      setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 1000);
+    })();
+  }
+}
+
+/* ---------- 原創吉祥物與卡通場景（全部程式 SVG） ---------- */
+function mascotSVG(expr, size) {
+  /* 原創小女孩吉祥物：雙馬尾＋粉紅洋裝＋粗描邊大眼睛，12 種表情動作 */
+  if (expr === "happy") expr = "laugh";
+  var ink = "#33231f", skin = "#ffe3c8", hair = "#3b231f", dress = "#f06292";
+  var eyes = "", mouth = "", brows = "", arms = "", extra = "", tilt = 0, bodyY = 0;
+  var eyeBig = function (cx, px, py, r) {
+    return '<ellipse cx="' + cx + '" cy="94" rx="17" ry="20" fill="#ffffff" stroke="' + ink + '" stroke-width="5"/>' +
+      '<circle cx="' + px + '" cy="' + py + '" r="' + r + '" fill="' + ink + '"/>' +
+      '<circle cx="' + (px + 3) + '" cy="' + (py - 3) + '" r="2.6" fill="#ffffff"/>';
+  };
+  var arm = function (x1, y1, x2, y2) {
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + skin +
+      '" stroke-width="17" stroke-linecap="round"/>' +
+      '<circle cx="' + x1 + '" cy="' + y1 + '" r="13" fill="' + dress + '" stroke="' + ink + '" stroke-width="4"/>' +
+      '<circle cx="' + x2 + '" cy="' + y2 + '" r="11" fill="' + skin + '" stroke="' + ink + '" stroke-width="4"/>';
+  };
+  if (expr === "laugh") {
+    eyes = '<path d="M62,96 Q78,78 94,96" fill="none" stroke="' + ink + '" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M106,96 Q122,78 138,96" fill="none" stroke="' + ink + '" stroke-width="6" stroke-linecap="round"/>';
+    mouth = '<path d="M78,116 Q100,152 122,116 Q100,128 78,116 Z" fill="#8e2f32" stroke="' + ink + '" stroke-width="4"/>' +
+      '<ellipse cx="100" cy="132" rx="13" ry="7" fill="#f48fb1"/>';
+    arms = arm(66, 150, 34, 118) + arm(134, 150, 166, 118);
+  } else if (expr === "wave") {
+    eyes = eyeBig(78, 82, 96, 7) + eyeBig(122, 126, 96, 7);
+    mouth = '<path d="M82,116 Q100,140 118,116 Q100,126 82,116 Z" fill="#8e2f32" stroke="' + ink + '" stroke-width="4"/>';
+    arms = arm(66, 150, 40, 172) + arm(134, 148, 168, 92) +
+      '<path d="M168,74 v-14 M154,80 l-9,-12 M182,80 l9,-12" stroke="' + ink + '" stroke-width="5" stroke-linecap="round"/>';
+  } else if (expr === "surprised") {
+    brows = '<path d="M60,64 Q78,54 96,64" fill="none" stroke="' + ink + '" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M104,64 Q122,54 140,64" fill="none" stroke="' + ink + '" stroke-width="5" stroke-linecap="round"/>';
+    eyes = eyeBig(78, 78, 94, 4.5) + eyeBig(122, 122, 94, 4.5);
+    mouth = '<ellipse cx="100" cy="128" rx="13" ry="17" fill="#8e2f32" stroke="' + ink + '" stroke-width="4"/>' +
+      '<ellipse cx="100" cy="136" rx="8" ry="6" fill="#f48fb1"/>';
+    arms = arm(66, 150, 44, 122) + arm(134, 150, 156, 122);
+  } else if (expr === "think") {
+    tilt = 5;
+    brows = '<path d="M60,70 L96,64" stroke="' + ink + '" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M104,64 L140,70" stroke="' + ink + '" stroke-width="5" stroke-linecap="round"/>';
+    eyes = eyeBig(78, 88, 90, 6.5) + eyeBig(122, 132, 90, 6.5);
+    mouth = '<path d="M90,128 q10,-7 20,0" fill="none" stroke="' + ink + '" stroke-width="5" stroke-linecap="round"/>';
+    arms = arm(66, 152, 96, 166) + arm(134, 150, 112, 138);
+    extra = '<circle cx="158" cy="52" r="7" fill="#ffffff" stroke="' + ink + '" stroke-width="3.5"/>' +
+      '<circle cx="172" cy="34" r="11" fill="#ffffff" stroke="' + ink + '" stroke-width="3.5"/>';
+  } else if (expr === "point") {
+    eyes = eyeBig(78, 88, 96, 7) + eyeBig(122, 132, 96, 7);
+    mouth = '<path d="M82,116 Q102,136 120,114" fill="none" stroke="' + ink + '" stroke-width="6" stroke-linecap="round"/>';
+    arms = arm(66, 150, 40, 170) + arm(134, 148, 172, 138) +
+      '<line x1="180" y1="136" x2="194" y2="134" stroke="' + skin + '" stroke-width="9" stroke-linecap="round"/>';
+  } else if (expr === "hug") {
+    eyes = '<path d="M62,96 Q78,82 94,96" fill="none" stroke="' + ink + '" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M106,96 Q122,82 138,96" fill="none" stroke="' + ink + '" stroke-width="6" stroke-linecap="round"/>';
+    mouth = '<path d="M84,116 Q100,134 116,116" fill="none" stroke="' + ink + '" stroke-width="6" stroke-linecap="round"/>';
+    extra = '<path d="M100,132 L108,152 L129,153 L112,166 L118,187 L100,174 L82,187 L88,166 L71,153 L92,152 Z" fill="#fdd835" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>';
+    arms = arm(64, 148, 80, 168) + arm(136, 148, 120, 168);
+  } else if (expr === "magnify") {
+    eyes = eyeBig(74, 78, 96, 7);
+    mouth = '<path d="M80,118 Q96,134 112,118" fill="none" stroke="' + ink + '" stroke-width="6" stroke-linecap="round"/>';
+    arms = arm(66, 150, 40, 170) + arm(134, 150, 152, 140);
+    extra = '<circle cx="132" cy="92" r="34" fill="rgba(179,229,252,0.55)" stroke="#175e63" stroke-width="9"/>' +
+      '<ellipse cx="132" cy="92" rx="15" ry="18" fill="#ffffff" stroke="' + ink + '" stroke-width="4"/>' +
+      '<circle cx="136" cy="94" r="7" fill="' + ink + '"/><circle cx="139" cy="91" r="2.6" fill="#ffffff"/>' +
+      '<line x1="156" y1="118" x2="180" y2="146" stroke="#175e63" stroke-width="14" stroke-linecap="round"/>';
+  } else if (expr === "cheer") {
+    bodyY = -4;
+    eyes = '<path d="M62,96 Q78,78 94,96" fill="none" stroke="' + ink + '" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M106,96 Q122,78 138,96" fill="none" stroke="' + ink + '" stroke-width="6" stroke-linecap="round"/>';
+    mouth = '<path d="M76,114 Q100,154 124,114 Q100,128 76,114 Z" fill="#8e2f32" stroke="' + ink + '" stroke-width="4"/>' +
+      '<ellipse cx="100" cy="133" rx="14" ry="7" fill="#f48fb1"/>';
+    arms = arm(66, 148, 30, 92) + arm(134, 148, 170, 92);
+    extra = sceneStar(24, 52, 0.8, "#fdd835", 1) + sceneStar(178, 44, 0.9, "#fdd835", 1) + sceneStar(100, 14, 0.6, "#f48fb1", 1);
+  } else if (expr === "thumb") {
+    eyes = '<path d="M62,94 Q78,84 94,94" fill="none" stroke="' + ink + '" stroke-width="6" stroke-linecap="round"/>' + eyeBig(122, 124, 96, 7);
+    mouth = '<path d="M80,114 Q102,140 122,112 L116,126 Q100,136 86,126 Z" fill="#ffffff" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>';
+    arms = arm(66, 150, 40, 170) + arm(134, 150, 162, 128);
+    extra = '<g transform="translate(160,96)"><rect x="-9" y="8" width="24" height="26" rx="8" fill="' + skin + '" stroke="' + ink + '" stroke-width="4"/>' +
+      '<path d="M2,10 C-2,-8 4,-20 12,-18 C19,-16 17,-4 14,8 Z" fill="' + skin + '" stroke="' + ink + '" stroke-width="4"/></g>';
+  } else if (expr === "comfort") {
+    eyes = eyeBig(78, 78, 98, 6) + eyeBig(122, 122, 98, 6);
+    brows = '<path d="M62,70 Q78,62 94,70" fill="none" stroke="' + ink + '" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<path d="M106,70 Q122,62 138,70" fill="none" stroke="' + ink + '" stroke-width="4.5" stroke-linecap="round"/>';
+    mouth = '<path d="M86,120 Q100,132 114,120" fill="none" stroke="' + ink + '" stroke-width="5" stroke-linecap="round"/>';
+    arms = arm(66, 150, 34, 140) + arm(134, 150, 166, 140);
+    extra = '<path d="M100,158 C88,148 82,140 82,133 C82,126 88,122 94,122 C97,122 99,124 100,127 C101,124 103,122 106,122 C112,122 118,126 118,133 C118,140 112,148 100,158 Z" fill="#ec407a" stroke="' + ink + '" stroke-width="3.5"/>';
+  } else if (expr === "curious") {
+    tilt = -9;
+    brows = '<path d="M60,66 Q78,56 96,66" fill="none" stroke="' + ink + '" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M106,72 L138,70" stroke="' + ink + '" stroke-width="5" stroke-linecap="round"/>';
+    eyes = eyeBig(78, 84, 92, 7) + eyeBig(122, 128, 92, 7);
+    mouth = '<circle cx="100" cy="126" r="8" fill="#8e2f32" stroke="' + ink + '" stroke-width="4"/>';
+    arms = arm(66, 150, 42, 166) + arm(134, 150, 150, 132);
+    extra = '<text x="164" y="52" font-size="44" font-weight="800" fill="#00897b" font-family="sans-serif">?</text>';
+  } else if (expr === "sleepy") {
+    tilt = 7;
+    eyes = '<path d="M62,94 Q78,106 94,94" fill="none" stroke="' + ink + '" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M106,94 Q122,106 138,94" fill="none" stroke="' + ink + '" stroke-width="6" stroke-linecap="round"/>';
+    mouth = '<ellipse cx="100" cy="126" rx="10" ry="13" fill="#8e2f32" stroke="' + ink + '" stroke-width="4"/>';
+    arms = arm(66, 152, 92, 168) + arm(134, 152, 108, 168);
+    extra = '<text x="148" y="66" font-size="30" font-weight="800" fill="#5e7fb8" font-family="sans-serif">Z</text>' +
+      '<text x="168" y="42" font-size="22" font-weight="800" fill="#5e7fb8" font-family="sans-serif">z</text>' +
+      '<text x="182" y="24" font-size="16" font-weight="800" fill="#5e7fb8" font-family="sans-serif">z</text>';
+  } else {
+    eyes = eyeBig(78, 80, 96, 7) + eyeBig(122, 124, 96, 7);
+    mouth = '<path d="M84,116 Q100,134 116,116" fill="none" stroke="' + ink + '" stroke-width="6" stroke-linecap="round"/>';
+    arms = arm(66, 150, 40, 170) + arm(134, 150, 160, 170);
+  }
+  var head = '<g transform="rotate(' + tilt + ' 100 100)">' +
+    '<path d="M46,84 C18,78 8,104 20,128 C8,118 4,140 18,152 C30,162 48,150 50,128 Z" fill="' + hair + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M154,84 C182,78 192,104 180,128 C192,118 196,140 182,152 C170,162 152,150 150,128 Z" fill="' + hair + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>' +
+    '<g fill="#ffe45e" stroke="' + ink + '" stroke-width="3.5">' +
+    '<circle cx="40" cy="80" r="8"/><circle cx="52" cy="76" r="8"/><circle cx="56" cy="88" r="8"/><circle cx="48" cy="98" r="8"/><circle cx="38" cy="92" r="8"/></g>' +
+    '<g fill="#ffe45e" stroke="' + ink + '" stroke-width="3.5">' +
+    '<circle cx="160" cy="80" r="8"/><circle cx="148" cy="76" r="8"/><circle cx="144" cy="88" r="8"/><circle cx="152" cy="98" r="8"/><circle cx="162" cy="92" r="8"/></g>' +
+    '<ellipse cx="100" cy="96" rx="58" ry="54" fill="' + skin + '" stroke="' + ink + '" stroke-width="5"/>' +
+    '<path d="M88,40 C84,24 78,14 68,8 C80,10 88,18 92,30 C94,16 98,6 106,0 C108,14 108,26 106,38 C112,24 120,14 132,10 C124,20 116,30 112,42 Z" fill="' + hair + '" stroke="' + ink + '" stroke-width="4.5" stroke-linejoin="round"/>' +
+    '<path d="M42,86 C40,46 68,28 100,28 C132,28 160,46 158,86 L146,86 l-4,-9 l-7,9 l-8,-9 l-8,9 l-9,-9 l-10,9 l-10,-9 l-9,9 l-8,-9 l-8,9 l-7,-9 l-4,9 Z" fill="' + hair + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>' +
+    '<g fill="#ffe45e" stroke="' + ink + '" stroke-width="3.5">' +
+    '<circle cx="86" cy="36" r="7"/><circle cx="96" cy="31" r="7"/><circle cx="107" cy="31" r="7"/><circle cx="115" cy="37" r="7"/><circle cx="100" cy="40" r="7"/></g>' +
+    '<ellipse cx="58" cy="116" rx="11" ry="7" fill="#ff9e9e" opacity="0.75"/>' +
+    '<ellipse cx="142" cy="116" rx="11" ry="7" fill="#ff9e9e" opacity="0.75"/>' +
+    '<g fill="#a9714b"><circle cx="92" cy="108" r="2.2"/><circle cx="99" cy="111" r="2.2"/><circle cx="106" cy="108" r="2.2"/><circle cx="95" cy="114" r="1.8"/><circle cx="103" cy="114" r="1.8"/></g>' +
+    brows + eyes + mouth + "</g>";
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 200 200" aria-hidden="true">' +
+    '<g transform="translate(0,' + bodyY + ')">' +
+    '<line x1="84" y1="176" x2="80" y2="190" stroke="' + skin + '" stroke-width="13" stroke-linecap="round"/>' +
+    '<line x1="116" y1="176" x2="120" y2="190" stroke="' + skin + '" stroke-width="13" stroke-linecap="round"/>' +
+    '<ellipse cx="76" cy="193" rx="15" ry="7" fill="#e53935" stroke="' + ink + '" stroke-width="3.5"/>' +
+    '<ellipse cx="124" cy="193" rx="15" ry="7" fill="#e53935" stroke="' + ink + '" stroke-width="3.5"/>' +
+    '<path d="M62,138 Q50,152 58,164 Q48,178 64,184 Q66,198 84,194 Q92,206 106,196 Q120,206 130,193 Q148,196 146,182 Q160,174 150,162 Q158,150 144,138 Q122,126 100,126 Q78,126 62,138 Z" fill="#f8bbd0" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M70,136 Q100,126 130,136 Q130,174 100,180 Q70,174 70,136 Z" fill="' + dress + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>' +
+    head + arms + extra + "</g></svg>";
+}
+function setMascot(expr) {
+  var m = $("mascot");
+  if (m) m.innerHTML = mascotSVG(expr, 72);
+}
+function sceneCloud(x, y, s, fill, op) {
+  return '<g transform="translate(' + x + "," + y + ") scale(" + s + ')" opacity="' + op + '">' +
+    '<ellipse cx="0" cy="0" rx="58" ry="30" fill="' + fill + '"/>' +
+    '<ellipse cx="-38" cy="10" rx="38" ry="22" fill="' + fill + '"/>' +
+    '<ellipse cx="40" cy="10" rx="42" ry="24" fill="' + fill + '"/></g>';
+}
+function sceneStar(x, y, s, fill, op) {
+  return '<g transform="translate(' + x + "," + y + ") scale(" + s + ')" opacity="' + op + '">' +
+    '<path d="M0,-22 L6,-7 L22,-7 L9,3 L13,19 L0,10 L-13,19 L-9,3 L-22,-7 L-6,-7 Z" fill="' + fill + '"/></g>';
+}
+function sceneFlower(x, y, petal) {
+  return '<g transform="translate(' + x + "," + y + ')" opacity="0.85">' +
+    '<line x1="0" y1="0" x2="0" y2="34" stroke="#2e7d32" stroke-width="6" stroke-linecap="round"/>' +
+    '<circle cx="-14" cy="-8" r="11" fill="' + petal + '"/><circle cx="14" cy="-8" r="11" fill="' + petal + '"/>' +
+    '<circle cx="0" cy="-20" r="11" fill="' + petal + '"/><circle cx="-13" cy="6" r="11" fill="' + petal + '"/>' +
+    '<circle cx="13" cy="6" r="11" fill="' + petal + '"/><circle cx="0" cy="-7" r="9" fill="#fff176"/></g>';
+}
+function sceneSVG(tab) {
+  var h = '<div class="scene" aria-hidden="true"><svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice">';
+  if (tab === 0) {
+    /* 玩具房：彩旗、積木、皮球 */
+    var cols = ["#ef5350", "#fdd835", "#66bb6a", "#42a5f5", "#ec407a", "#fb8c00"];
+    var i, x;
+    h += '<path d="M-10,26 Q250,86 500,40 Q750,-4 1010,52" fill="none" stroke="rgba(255,247,224,0.65)" stroke-width="5"/>';
+    for (i = 0; i < 12; i++) {
+      x = 24 + i * 82;
+      h += '<path d="M' + x + "," + (38 + Math.round(16 * Math.sin(i * 0.9))) + " l34,4 l-15,34 Z\" fill=\"" + cols[i % cols.length] + '" opacity="0.75"/>';
+    }
+    h += sceneCloud(96, 150, 0.8, "#ffffff", 0.28) + sceneCloud(912, 132, 0.9, "#ffffff", 0.28);
+    h += '<g opacity="0.8"><rect x="26" y="586" width="86" height="86" rx="14" fill="#ef5350" transform="rotate(-7 69 629)"/>' +
+      '<circle cx="69" cy="629" r="24" fill="#fff8e7" opacity="0.9"/>' +
+      '<rect x="104" y="618" width="70" height="70" rx="12" fill="#42a5f5" transform="rotate(6 139 653)"/>' +
+      '<path d="M139,634 L158,668 H120 Z" fill="#fff8e7" opacity="0.9"/>' +
+      '<rect x="842" y="600" width="80" height="80" rx="14" fill="#66bb6a" transform="rotate(7 882 640)"/>' +
+      '<path d="M882,616 L890,634 L909,634 L894,646 L899,665 L882,653 L865,665 L870,646 L855,634 L874,634 Z" fill="#fff8e7" opacity="0.92"/></g>';
+    h += '<g opacity="0.85"><circle cx="934" cy="540" r="42" fill="#fdd835"/><path d="M894,518 Q934,544 974,518 L974,544 Q934,570 894,544 Z" fill="#ec407a"/></g>';
+  } else if (tab === 1) {
+    /* 彩虹花園：彩虹、太陽、草地、小樹、花 */
+    h += '<g fill="none" opacity="0.55">' +
+      '<path d="M660,214 A190,190 0 0,1 1040,214" stroke="#ef5350" stroke-width="24"/>' +
+      '<path d="M686,214 A164,164 0 0,1 1014,214" stroke="#fb8c00" stroke-width="24"/>' +
+      '<path d="M712,214 A138,138 0 0,1 988,214" stroke="#fdd835" stroke-width="24"/>' +
+      '<path d="M738,214 A112,112 0 0,1 962,214" stroke="#66bb6a" stroke-width="24"/>' +
+      '<path d="M764,214 A86,86 0 0,1 936,214" stroke="#42a5f5" stroke-width="24"/></g>';
+    h += '<g opacity="0.9"><circle cx="92" cy="104" r="46" fill="#fdd835"/>' +
+      '<circle cx="78" cy="96" r="5" fill="#5d4037"/><circle cx="106" cy="96" r="5" fill="#5d4037"/>' +
+      '<path d="M78,112 Q92,124 106,112" fill="none" stroke="#5d4037" stroke-width="4" stroke-linecap="round"/></g>';
+    h += sceneCloud(238, 96, 0.9, "#ffffff", 0.5) + sceneCloud(560, 70, 0.7, "#ffffff", 0.4);
+    h += '<ellipse cx="150" cy="730" rx="430" ry="130" fill="#2e7d32" opacity="0.55"/>' +
+      '<ellipse cx="860" cy="738" rx="460" ry="140" fill="#388e3c" opacity="0.5"/>';
+    h += '<g opacity="0.9"><rect x="52" y="520" width="26" height="110" rx="10" fill="#6d4c41"/>' +
+      '<circle cx="65" cy="472" r="62" fill="#43a047"/><circle cx="28" cy="508" r="40" fill="#66bb6a"/><circle cx="104" cy="508" r="42" fill="#388e3c"/>' +
+      '<circle cx="44" cy="458" r="9" fill="#ef5350"/><circle cx="86" cy="486" r="9" fill="#ef5350"/><circle cx="64" cy="428" r="9" fill="#fdd835"/></g>';
+    h += sceneFlower(196, 628, "#ec407a") + sceneFlower(268, 652, "#ba68c8") + sceneFlower(742, 640, "#fb8c00") +
+      sceneFlower(826, 618, "#ec407a") + sceneFlower(920, 652, "#42a5f5");
+  } else {
+    /* 星空樂園：月亮、星星、氣球、摩天輪 */
+    h += '<path d="M118,58 A58,58 0 1,0 118,174 A44,44 0 1,1 118,58 Z" fill="#fff59d" opacity="0.92"/>';
+    h += sceneStar(250, 84, 1, "#fff176", 0.9) + sceneStar(430, 54, 0.7, "#ffffff", 0.8) +
+      sceneStar(610, 96, 1.1, "#ffd54f", 0.9) + sceneStar(760, 52, 0.7, "#ffffff", 0.8) +
+      sceneStar(90, 300, 0.8, "#ffd54f", 0.65) + sceneStar(930, 300, 0.9, "#fff176", 0.7) +
+      sceneStar(520, 150, 0.55, "#ffffff", 0.7) + sceneStar(340, 180, 0.5, "#ffd54f", 0.6);
+    h += sceneCloud(180, 640, 1.1, "#ffffff", 0.22) + sceneCloud(520, 668, 1.3, "#ffffff", 0.18);
+    h += '<g opacity="0.85"><ellipse cx="918" cy="150" rx="42" ry="52" fill="#ec407a"/>' +
+      '<path d="M918,202 q-16,34 4,58 q16,20 2,44" fill="none" stroke="#fff7e0" stroke-width="4"/>' +
+      '<ellipse cx="902" cy="128" rx="12" ry="20" fill="#ffffff" opacity="0.45"/></g>';
+    h += '<g opacity="0.5" stroke="#bfe3dd" stroke-width="7" fill="none">' +
+      '<circle cx="92" cy="540" r="86"/>' +
+      '<line x1="92" y1="454" x2="92" y2="626"/><line x1="6" y1="540" x2="178" y2="540"/>' +
+      '<line x1="31" y1="479" x2="153" y2="601"/><line x1="153" y1="479" x2="31" y2="601"/>' +
+      '<line x1="92" y1="540" x2="48" y2="690"/><line x1="92" y1="540" x2="136" y2="690"/></g>' +
+      '<circle cx="92" cy="540" r="14" fill="#ffd54f" opacity="0.8"/>';
+  }
+  h += "</svg></div>";
+  return h;
+}
+
+/* ---------- 首頁 ---------- */
+function charSVG(shapeId, fill, size) {
+  var s = shapeById(shapeId);
+  var dy = shapeId === "triangle" ? 9 : 0;
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
+    '<path d="' + s.d + '" fill="' + fill + '" stroke="rgba(0,0,0,0.18)" stroke-width="3" stroke-linejoin="round"/>' +
+    '<circle cx="28" cy="' + (57 + dy) + '" r="6.5" fill="#ff8a80" opacity="0.55"/>' +
+    '<circle cx="72" cy="' + (57 + dy) + '" r="6.5" fill="#ff8a80" opacity="0.55"/>' +
+    '<circle cx="37" cy="' + (45 + dy) + '" r="4.6" fill="#263238"/>' +
+    '<circle cx="63" cy="' + (45 + dy) + '" r="4.6" fill="#263238"/>' +
+    '<circle cx="38.6" cy="' + (43.4 + dy) + '" r="1.5" fill="#ffffff"/>' +
+    '<circle cx="64.6" cy="' + (43.4 + dy) + '" r="1.5" fill="#ffffff"/>' +
+    '<path d="M37,' + (58 + dy) + ' Q50,' + (71 + dy) + ' 63,' + (58 + dy) + '" fill="none" stroke="#263238" stroke-width="4" stroke-linecap="round"/></svg>';
+}
+function modeIcon(m, idx) {
+  if (m.id === "shape") { return mascotSVG("hug", 100); }
+  if (m.id === "picture") {
+    return '<svg width="110" height="96" viewBox="0 0 120 100" aria-hidden="true">' +
+      '<path d="M60,4 L108,44 H12 Z" fill="#e53935" stroke="rgba(0,0,0,0.18)" stroke-width="3" stroke-linejoin="round"/>' +
+      '<rect x="30" y="44" width="60" height="50" fill="#fdd835" stroke="rgba(0,0,0,0.18)" stroke-width="3"/>' +
+      '<circle cx="47" cy="62" r="9" fill="#1e88e5"/><rect x="66" y="64" width="16" height="30" fill="#6d4c41"/>' +
+      '<circle cx="52" cy="34" r="3.4" fill="#263238"/><circle cx="68" cy="34" r="3.4" fill="#263238"/>' +
+      '<path d="M52,41 Q60,47 68,41" fill="none" stroke="#263238" stroke-width="3" stroke-linecap="round"/></svg>';
+  }
+  if (m.id === "morph") {
+    return charSVG("circle", "#fdd835", 82) +
+      '<svg width="52" height="82" viewBox="0 0 60 100" aria-hidden="true"><path d="M8,50 H40 M28,32 L46,50 L28,68" fill="none" stroke="#fb8c00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '<svg width="66" height="66" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#d7a05a" stroke="rgba(0,0,0,0.18)" stroke-width="3"/>' +
+      '<circle cx="34" cy="36" r="6" fill="#5d4037"/><circle cx="64" cy="30" r="5" fill="#5d4037"/><circle cx="58" cy="62" r="6" fill="#5d4037"/><circle cx="32" cy="66" r="5" fill="#5d4037"/></svg>';
+  }
+  if (m.id === "sort") {
+    return '<svg width="124" height="96" viewBox="0 0 130 100" aria-hidden="true">' +
+      '<path d="M8,34 H56 L50,92 H14 Z" fill="#1e88e5" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M74,34 H122 L116,92 H80 Z" fill="#8e24aa" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>' +
+      '<circle cx="32" cy="22" r="15" fill="#1e88e5" stroke="rgba(0,0,0,0.18)" stroke-width="3"/>' +
+      '<path d="M98,6 L112,32 H84 Z" fill="#8e24aa" stroke="rgba(0,0,0,0.18)" stroke-width="3" stroke-linejoin="round"/>' +
+      '<circle cx="27" cy="20" r="2.6" fill="#ffffff"/><circle cx="37" cy="20" r="2.6" fill="#ffffff"/></svg>';
+  }
+  if (m.id === "link") {
+    return '<svg width="132" height="96" viewBox="0 0 140 100" aria-hidden="true">' +
+      '<line x1="38" y1="28" x2="102" y2="72" stroke="#fb8c00" stroke-width="7" stroke-linecap="round"/>' +
+      '<line x1="38" y1="72" x2="102" y2="28" stroke="#43a047" stroke-width="7" stroke-linecap="round"/>' +
+      '<circle cx="30" cy="26" r="20" fill="#e53935" stroke="#ffffff" stroke-width="4"/>' +
+      '<circle cx="110" cy="74" r="20" fill="#e53935" stroke="#ffffff" stroke-width="4"/>' +
+      '<path d="M30,56 L48,90 H12 Z" fill="#1e88e5" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M110,10 L128,44 H92 Z" fill="#1e88e5" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/></svg>';
+  }
+  if (m.id === "odd") {
+    return '<svg width="140" height="96" viewBox="0 0 150 100" aria-hidden="true">' +
+      '<circle cx="28" cy="50" r="23" fill="#e53935" stroke="rgba(0,0,0,0.18)" stroke-width="3"/>' +
+      '<circle cx="76" cy="50" r="23" fill="#e53935" stroke="rgba(0,0,0,0.18)" stroke-width="3"/>' +
+      '<circle cx="124" cy="50" r="23" fill="#1e88e5" stroke="#ffd54f" stroke-width="6"/>' +
+      '<circle cx="117" cy="44" r="3" fill="#ffffff"/><circle cx="131" cy="44" r="3" fill="#ffffff"/>' +
+      '<path d="M117,56 Q124,63 131,56" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/></svg>';
+  }
+  if (m.id === "treasure") {
+    return '<svg width="96" height="96" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<circle cx="42" cy="42" r="31" fill="#e0f2f1" stroke="#175e63" stroke-width="8"/>' +
+      '<circle cx="33" cy="36" r="8" fill="#e53935"/>' +
+      '<circle cx="52" cy="33" r="6" fill="#fdd835"/>' +
+      '<circle cx="45" cy="53" r="6.5" fill="#43a047"/>' +
+      '<line x1="64" y1="64" x2="88" y2="88" stroke="#175e63" stroke-width="13" stroke-linecap="round"/></svg>';
+  }
+  var combos = [
+    ["circle", "red", "square", "blue"], ["circle", "yellow", "circle", "green"],
+    ["star", "purple", "heart", "pink"], ["triangle", "orange", "triangle", "orange"],
+    ["circle", "red", "heart", "red"], ["square", "blue", "circle", "blue"],
+    ["heart", "pink", "star", "yellow"], ["diamond", "green", "circle", "gray"],
+    ["circle", "red", "circle", "yellow"], ["circle", "blue", "circle", "green"],
+    ["triangle", "brown", "square", "orange"], ["star", "yellow", "star", "yellow"],
+    ["circle", "blue", "circle", "blue"], ["square", "red", "circle", "blue"],
+    ["star", "purple", "star", "purple"]
+  ];
+  var c = combos[idx % combos.length];
+  var s2 = (m.id === "size") ? 46 : 64;
+  return charSVG(c[0], colorById(c[1]).hex, 88) + shapeSVG(c[2], colorById(c[3]).hex, s2);
+}
+function renderHome() {
+  clearRoundTimer();
+  stopTreasureCamera();
+  G.screen = "home"; G.mode = null; G.selected = null; G.busy = false;
+  $("overlayRoot").innerHTML = "";
+  var html = sceneSVG(G.tab);
+  html += '<div class="topbar"><div class="greet"><span class="greetmascot">' + mascotSVG("wave", 66) +
+    '</span><span>今天玩什麼呢？<small>選一個遊戲，慢慢玩，不用急</small></span></div><div>';
+  html += '<button class="iconbtn" data-action="fullscreen" aria-label="全螢幕">⛶</button>';
+  html += '<button class="iconbtn' + (settings.sound ? "" : " off") + '" data-action="sound" aria-label="聲音開關">' + (settings.sound ? "♪" : "✕") + "</button>";
+  html += '<button class="iconbtn" id="gearBtn" aria-label="家長區（長按進入）">⚙</button>';
+  html += "</div></div>";
+  html += '<div class="tabs">';
+  var i;
+  for (i = 0; i < TABS.length; i++) {
+    html += '<button class="tabbtn' + (G.tab === i ? " on" : "") + '" data-action="tab" data-tab="' + i + '">' + TABS[i] + "</button>";
+  }
+  html += "</div>";
+  html += '<div class="homeScroll"><div class="cards">';
+  for (i = 0; i < MODES.length; i++) {
+    if (MODES[i].tab !== G.tab) continue;
+    html += '<button class="card" data-action="start" data-mode="' + MODES[i].id + '">' +
+      '<div class="icon">' + modeIcon(MODES[i], i) + "</div>" +
+      '<div class="cname">' + MODES[i].name + "</div>" +
+      '<div class="cdesc">' + MODES[i].desc + "</div></button>";
+  }
+  html += "</div></div>";
+  $("app").innerHTML = html;
+  bindGear();
+}
+
+/* 家長區：長按齒輪 1.2 秒進入 */
+var gearTimer = null, gearOpened = false;
+function bindGear() {
+  var gear = $("gearBtn");
+  if (!gear) return;
+  function pressStart(e) {
+    gearOpened = false;
+    gear.className += " holding";
+    gearTimer = setTimeout(function () {
+      gearOpened = true;
+      gear.className = gear.className.replace(" holding", "");
+      soundPop();
+      renderParent();
+    }, 1200);
+  }
+  function pressEnd() {
+    if (gearTimer) { clearTimeout(gearTimer); gearTimer = null; }
+    gear.className = gear.className.replace(" holding", "");
+  }
+  gear.addEventListener("mousedown", pressStart);
+  gear.addEventListener("touchstart", pressStart);
+  gear.addEventListener("mouseup", pressEnd);
+  gear.addEventListener("mouseleave", pressEnd);
+  gear.addEventListener("touchend", pressEnd);
+  gear.addEventListener("click", function () {
+    if (!gearOpened) toast("家長區要長按齒輪喔（按住 1 秒）");
+    gearOpened = false;
+  });
+}
+
+/* ---------- 遊戲外框 ---------- */
+function dotsHTML() {
+  var h = "", i;
+  for (i = 0; i < G.total; i++) {
+    var cls = "dot";
+    if (i < G.round) cls += " done";
+    else if (i === G.round) cls += " now";
+    h += '<div class="' + cls + '"></div>';
+  }
+  return h;
+}
+function renderGameShell() {
+  var m = modeById(G.mode);
+  var html = sceneSVG(m.tab);
+  html += '<div class="gamebar">';
+  html += '<button class="backbtn" data-action="home">← 回首頁</button>';
+  html += '<div class="gametitle">' + m.name + "</div>";
+  html += '<div class="dots" id="dots">' + dotsHTML() + "</div>";
+  html += '<button class="iconbtn" data-action="repeat" aria-label="再唸一次題目">唸</button>';
+  html += '<button class="iconbtn' + (settings.sound ? "" : " off") + '" data-action="sound" aria-label="聲音開關">' + (settings.sound ? "♪" : "✕") + "</button>";
+  html += "</div>";
+  html += '<div class="promptbar"><div class="mascot" id="mascot">' + mascotSVG("point", 72) +
+    '</div><div class="prompt" id="prompt"></div></div>';
+  html += '<div class="play" id="play"></div>';
+  $("app").innerHTML = html;
+}
+function setPrompt(html, sayText) {
+  G.promptText = html;
+  G.promptSpeak = sayText || "";
+  var p = $("prompt");
+  if (p) p.innerHTML = html;
+  if (sayText) speak(sayText);
+}
+function refreshDots() {
+  var d = $("dots");
+  if (d) d.innerHTML = dotsHTML();
+}
+function startGame(modeId) {
+  clearRoundTimer();
+  stopTreasureCamera();
+  G.mode = modeId; G.screen = "game"; G.round = 0; G.wrongThis = 0;
+  G.busy = false; G.selected = null; G.lastTarget = ""; G.data = {};
+  if (modeId === "paint" || modeId === "memory" || modeId === "link" || modeId === "morph") G.total = 1;
+  else if (modeId === "puzzle" || modeId === "picture") G.total = 2;
+  else if (modeId === "collect" || modeId === "sort") G.total = 3;
+  else G.total = 5;
+  if (modeId === "focus") { G.data.setup = true; G.data.focusType = "color"; G.data.focusId = settings.focusColor; }
+  if (modeId === "trace") { G.data.list = shuffle(SHAPES.slice()).slice(0, 5); }
+  if (modeId === "paint") { G.data.pic = rand(PAINT_PICS.length); G.data.paintColor = "red"; G.data.filled = 0; }
+  if (modeId === "mixer") { G.data.slots = [null, null]; }
+  if (modeId === "treasure") { G.data.phase = "intro"; G.data.facing = "environment"; G.data.streak = 0; }
+  if (modeId === "picture") { G.data.picOrder = shuffle([0, 1, 2, 3, 4]); }
+  if (modeId === "morph") { G.data.morphIdx = 0; G.data.morphStep = 0; }
+  $("overlayRoot").innerHTML = "";
+  renderGameShell();
+  renderRound();
+}
+function clearRoundTimer() {
+  if (G.timer) { clearTimeout(G.timer); G.timer = null; }
+}
+function nextRound(delay) {
+  G.busy = true;
+  clearRoundTimer();
+  G.timer = setTimeout(function () {
+    G.timer = null;
+    G.busy = false;
+    G.round++;
+    G.wrongThis = 0;
+    G.selected = null;
+    if (G.round >= G.total) { finishGame(); return; }
+    refreshDots();
+    renderRound();
+  }, delay || 900);
+}
+function finishGame() {
+  stopTreasureCamera();
+  if (stats.modes[G.mode]) stats.modes[G.mode].played++;
+  persist();
+  refreshDots();
+  soundGreat();
+  speak("好棒，你完成了！");
+  var confColors = ["#e53935", "#fdd835", "#43a047", "#1e88e5", "#ec407a", "#fb8c00"];
+  var conf = "", i;
+  for (i = 0; i < 36; i++) {
+    conf += '<div class="confetti" style="left:' + rand(96) + "%;background:" + confColors[i % confColors.length] +
+      ";-webkit-animation:fallDown " + (1.6 + Math.random() * 1.4).toFixed(2) + "s ease-in " + (Math.random() * 0.7).toFixed(2) + "s forwards;animation:fallDown " + (1.6 + Math.random() * 1.4).toFixed(2) + "s ease-in " + (Math.random() * 0.7).toFixed(2) + 's forwards"></div>';
+  }
+  $("overlayRoot").innerHTML =
+    '<div class="overlay"><div class="ovcard">' + conf +
+    '<div>' + mascotSVG("laugh", 118) + "</div>" +
+    '<div class="stars"><span>★</span><span style="animation-delay:0.15s">★</span><span style="animation-delay:0.3s">★</span></div>' +
+    '<div class="big">好棒，你完成了！</div>' +
+    '<div class="sub">' + modeById(G.mode).name + " 玩完一輪了，休息一下眼睛也可以喔</div>" +
+    '<button class="bigbtn" data-action="again">再玩一次</button>' +
+    '<button class="bigbtn alt" data-action="home">回首頁</button>' +
+    "</div></div>";
+}
+function renderRound() {
+  G.dropHandler = null; G.pieceTap = null; G.choiceHandler = null; G.selected = null;
+  var fn = RENDERERS[G.mode];
+  if (fn) fn();
+}
+
+/* ============================================================
+   拖放＋點選（touch / mouse 通用，吸附容忍寬鬆）
+   ============================================================ */
+var drag = null;
+function pieceDown(e) {
+  if (G.screen !== "game" || G.busy) return;
+  var piece = ancestorWith(e.target, "piece");
+  if (!piece || piece.className.indexOf("gone") >= 0) return;
+  var pt = e.touches ? e.touches[0] : e;
+  drag = {
+    el: piece, startX: pt.clientX, startY: pt.clientY,
+    dx: 0, dy: 0, moved: false, t: new Date().getTime()
+  };
+  if (e.preventDefault) e.preventDefault();
+}
+function pieceMove(e) {
+  if (!drag) return;
+  var pt = e.touches ? e.touches[0] : e;
+  drag.dx = pt.clientX - drag.startX;
+  drag.dy = pt.clientY - drag.startY;
+  if (Math.abs(drag.dx) + Math.abs(drag.dy) > 14) {
+    if (!drag.moved) { drag.moved = true; drag.el.className += " dragging"; }
+    drag.el.style.webkitTransform = "translate(" + drag.dx + "px," + drag.dy + "px) scale(1.07)";
+    drag.el.style.transform = "translate(" + drag.dx + "px," + drag.dy + "px) scale(1.07)";
+    if (e.preventDefault) e.preventDefault();
+  }
+}
+function pieceUp(e) {
+  if (!drag) return;
+  var d = drag; drag = null;
+  var el = d.el;
+  el.className = el.className.replace(" dragging", "");
+  G.suppressClickUntil = new Date().getTime() + 400;
+  setTimeout(function () { G.suppressClickUntil = 0; }, 450);
+  if (!d.moved) {
+    el.style.webkitTransform = "";
+    el.style.transform = "";
+    handlePieceTap(el);
+    return;
+  }
+  /* 找最近的放置區 */
+  var rect = el.getBoundingClientRect();
+  var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+  var zones = document.querySelectorAll(".dropzone");
+  var best = null, bestDist = 99999, i;
+  for (i = 0; i < zones.length; i++) {
+    var z = zones[i], zr = z.getBoundingClientRect();
+    var zx = zr.left + zr.width / 2, zy = zr.top + zr.height / 2;
+    var dist = Math.sqrt((cx - zx) * (cx - zx) + (cy - zy) * (cy - zy));
+    var tol = Math.max(zr.width, zr.height) * 0.85;
+    if (dist < tol && dist < bestDist) { best = z; bestDist = dist; }
+  }
+  var accepted = false;
+  if (best && G.dropHandler) accepted = G.dropHandler(el, best);
+  if (!accepted) {
+    el.style.transition = "transform 0.35s ease";
+    el.style.webkitTransition = "-webkit-transform 0.35s ease";
+    el.style.webkitTransform = "";
+    el.style.transform = "";
+    setTimeout(function () { el.style.transition = ""; el.style.webkitTransition = ""; }, 380);
+  } else {
+    el.style.webkitTransform = "";
+    el.style.transform = "";
+  }
+}
+function handlePieceTap(el) {
+  /* 觸控與滑鼠事件重複觸發時，同一塊積木短時間內只處理一次 */
+  var now = new Date().getTime();
+  if (G.lastTapEl === el && now - (G.lastTapTime || 0) < 600) return;
+  G.lastTapEl = el; G.lastTapTime = now;
+  if (G.pieceTap) { G.pieceTap(el); return; }
+  /* 預設：點選積木 → 再點洞洞 */
+  if (G.selected === el) {
+    el.className = el.className.replace(" selected", "");
+    G.selected = null;
+    return;
+  }
+  if (G.selected) G.selected.className = G.selected.className.replace(" selected", "");
+  G.selected = el;
+  el.className += " selected";
+  soundPop();
+  var c = el.getAttribute("data-color"), s = el.getAttribute("data-shape");
+  if (c && s) speak(colorById(c).name + "的" + shapeById(s).name);
+}
+function dropzoneTap(zone) {
+  if (G.busy || !G.dropHandler) return;
+  if (G.selected) {
+    var el = G.selected;
+    var ok = G.dropHandler(el, zone);
+    if (ok) { G.selected = null; }
+    else { shake(el); }
+  } else {
+    toast("先點一塊積木，再點洞洞；也可以直接拖過去喔", 2200);
+  }
+}
+
+/* ============================================================
+   各玩法
+   ============================================================ */
+var RENDERERS = {};
+
+/* ---- A1 形狀鑲嵌 ---- */
+RENDERERS.shape = function () { renderInlay("shape"); };
+/* ---- A2 顏色鑲嵌 ---- */
+RENDERERS.color = function () { renderInlay("color"); };
+
+function renderInlay(kind) {
+  var n = optCount();
+  var targets, i;
+  if (kind === "shape") targets = sample(SHAPES, n);
+  else targets = sample(COLORS, n);
+  var pieces = [];
+  for (i = 0; i < targets.length; i++) {
+    if (kind === "shape") pieces.push({ shape: targets[i].id, color: pick(COLORS).id });
+    else pieces.push({ shape: "circle", color: targets[i].id });
+  }
+  /* 後段加入一塊放不進去的干擾積木 */
+  var hasExtra = G.round >= 2;
+  if (hasExtra) {
+    if (kind === "shape") {
+      var extraS = sample(SHAPES, 1)[0];
+      var guard = 0;
+      while (guard < 20 && targetsContain(targets, extraS.id)) { extraS = pick(SHAPES); guard++; }
+      pieces.push({ shape: extraS.id, color: pick(COLORS).id, extra: true });
+    } else {
+      var extraC = pick(COLORS), g2 = 0;
+      while (g2 < 20 && targetsContain(targets, extraC.id)) { extraC = pick(COLORS); g2++; }
+      pieces.push({ shape: "circle", color: extraC.id, extra: true });
+    }
+  }
+  shuffle(pieces);
+  G.data.remaining = n;
+
+  var slotShape = kind === "shape" ? null : "circle";
+  var html = '<div class="tray">';
+  for (i = 0; i < targets.length; i++) {
+    var sh = kind === "shape" ? targets[i].id : slotShape;
+    var stroke = kind === "color" ? targets[i].hex : null;
+    html += '<div class="slot dropzone" role="button" aria-label="' + targets[i].name + '洞洞" data-key="' + targets[i].id + '">' + outlineSVG(sh, 118, stroke) + "</div>";
+  }
+  html += '</div><div class="piecerow">';
+  for (i = 0; i < pieces.length; i++) {
+    html += '<button class="piece popin" aria-label="' + colorById(pieces[i].color).name + '的' + shapeById(pieces[i].shape).name + '" data-shape="' + pieces[i].shape + '" data-color="' + pieces[i].color + '">' +
+      shapeSVG(pieces[i].shape, colorById(pieces[i].color).hex, 118) + "</button>";
+  }
+  html += "</div>";
+  $("play").innerHTML = html;
+  if (kind === "shape") setPrompt("把形狀放進對的洞洞", "把形狀放進對的洞洞裡");
+  else setPrompt("把顏色放進對的洞洞", "把顏色放進對的洞洞裡");
+
+  G.dropHandler = function (piece, zone) {
+    if (zone.className.indexOf("filled") >= 0) return false;
+    var key = zone.getAttribute("data-key");
+    var pShape = piece.getAttribute("data-shape");
+    var pColor = piece.getAttribute("data-color");
+    var match = kind === "shape" ? (pShape === key) : (pColor === key);
+    if (match) {
+      zone.className += " filled";
+      zone.innerHTML = shapeSVG(pShape, colorById(pColor).hex, 118);
+      piece.className = piece.className.replace(" selected", "") + " gone";
+      if (G.selected === piece) G.selected = null;
+      G.data.remaining--;
+      markCorrect(pColor, pShape, kind === "shape" ? shapeById(pShape).name : colorById(pColor).name);
+      if (G.data.remaining <= 0) nextRound(1000);
+      return true;
+    }
+    var correctZone = findZone(kind === "shape" ? pShape : pColor);
+    markWrong(pColor, pShape, correctZone,
+      kind === "shape" ? "這個是" + shapeById(pShape).name + "，找一樣的洞洞" : "這個是" + colorById(pColor).name + "，找一樣的顏色");
+    return false;
+  };
+}
+function targetsContain(targets, id) {
+  var i; for (i = 0; i < targets.length; i++) if (targets[i].id === id) return true;
+  return false;
+}
+function findZone(key) {
+  var zones = document.querySelectorAll(".dropzone"), i;
+  for (i = 0; i < zones.length; i++) {
+    if (zones[i].getAttribute("data-key") === key && zones[i].className.indexOf("filled") < 0) return zones[i];
+  }
+  return null;
+}
+
+/* ---- A3 顏色＋形狀雙條件 ---- */
+RENDERERS.dual = function () {
+  var n = optCount();
+  var tc = pick(COLORS), ts = pick(SHAPES), guard = 0;
+  while (tc.id + ts.id === G.lastTarget && guard < 10) { tc = pick(COLORS); ts = pick(SHAPES); guard++; }
+  G.lastTarget = tc.id + ts.id;
+  var opts = [{ shape: ts.id, color: tc.id, ok: true }];
+  if (n >= 2) opts.push({ shape: sample(SHAPES, 1, ts.id)[0].id, color: tc.id });       /* 同色不同形 */
+  if (n >= 3) opts.push({ shape: ts.id, color: sample(COLORS, 1, tc.id)[0].id });       /* 同形不同色 */
+  if (n >= 4) opts.push({ shape: sample(SHAPES, 1, ts.id)[0].id, color: sample(COLORS, 1, tc.id)[0].id });
+  shuffle(opts);
+
+  var html = '<div class="tray"><div class="slot big dropzone" role="button" aria-label="目標洞洞" data-key="target">' +
+    outlineSVG(ts.id, 150, tc.hex) + '</div></div><div class="piecerow">';
+  var i;
+  for (i = 0; i < opts.length; i++) {
+    html += '<button class="piece popin" aria-label="' + colorById(opts[i].color).name + '的' + shapeById(opts[i].shape).name + '" data-shape="' + opts[i].shape + '" data-color="' + opts[i].color + '"' +
+      (opts[i].ok ? ' data-ok="1"' : "") + ">" + shapeSVG(opts[i].shape, colorById(opts[i].color).hex, 118) + "</button>";
+  }
+  html += "</div>";
+  $("play").innerHTML = html;
+  setPrompt('找<span class="swatch" style="background:' + tc.hex + '"></span>' + tc.name + "的" + ts.name,
+    "找" + tc.name + "的" + ts.name);
+
+  function attempt(piece) {
+    if (G.busy) return false;
+    var ok = piece.getAttribute("data-ok") === "1";
+    if (ok) {
+      var zone = document.querySelector(".dropzone");
+      zone.className += " filled";
+      zone.innerHTML = shapeSVG(ts.id, tc.hex, 150);
+      piece.className += " gone";
+      markCorrect(tc.id, ts.id, tc.name + "的" + ts.name + "，答對了");
+      nextRound(1100);
+      return true;
+    }
+    var correctPiece = document.querySelector('[data-ok="1"]');
+    markWrong(piece.getAttribute("data-color"), piece.getAttribute("data-shape"), correctPiece,
+      "要找" + tc.name + "的" + ts.name + "喔");
+    shake(piece);
+    return false;
+  }
+  G.dropHandler = function (piece, zone) { return attempt(piece); };
+  G.pieceTap = function (piece) { attempt(piece); };
+};
+
+/* ---- A4 重點練習 ---- */
+RENDERERS.focus = function () {
+  if (G.data.setup) { renderFocusSetup(); return; }
+  var type = G.data.focusType, fid = G.data.focusId, n = optCount(), i;
+  var opts = [];
+  if (type === "color") {
+    var fc = colorById(fid);
+    opts.push({ shape: pick(SHAPES).id, color: fid, ok: true });
+    var others = sample(COLORS, n - 1, fid);
+    for (i = 0; i < others.length; i++) opts.push({ shape: pick(SHAPES).id, color: others[i].id });
+    shuffle(opts);
+    renderChoiceBoard(opts, '找<span class="swatch" style="background:' + fc.hex + '"></span>' + fc.name + "的",
+      "找" + fc.name + "的", fid, null, fc.name);
+  } else {
+    var fs = shapeById(fid);
+    opts.push({ shape: fid, color: pick(COLORS).id, ok: true });
+    var oShapes = sample(SHAPES, n - 1, fid);
+    for (i = 0; i < oShapes.length; i++) opts.push({ shape: oShapes[i].id, color: pick(COLORS).id });
+    shuffle(opts);
+    renderChoiceBoard(opts, "找" + fs.name, "找" + fs.name, null, fid, fs.name);
+  }
+};
+function renderFocusSetup() {
+  var type = G.data.focusType, i;
+  var html = '<div class="piecerow" style="margin-top:0">';
+  html += '<button class="bigbtn' + (type === "color" ? "" : " alt") + '" data-action="focus-type" data-type="color">練顏色</button>';
+  html += '<button class="bigbtn' + (type === "shape" ? "" : " alt") + '" data-action="focus-type" data-type="shape">練形狀</button>';
+  html += '</div><div class="chiprow">';
+  if (type === "color") {
+    for (i = 0; i < COLORS.length; i++) {
+      html += '<button class="chip' + (G.data.focusId === COLORS[i].id ? " selected" : "") + '" data-action="focus-pick" data-id="' + COLORS[i].id + '">' +
+        '<span class="cdot" style="background:' + COLORS[i].hex + '"></span>' + COLORS[i].name + "</button>";
+    }
+  } else {
+    for (i = 0; i < SHAPES.length; i++) {
+      html += '<button class="chip' + (G.data.focusId === SHAPES[i].id ? " selected" : "") + '" data-action="focus-pick" data-id="' + SHAPES[i].id + '">' +
+        shapeSVG(SHAPES[i].id, "#90a4ae", 52) + SHAPES[i].name + "</button>";
+    }
+  }
+  html += '</div><button class="bigbtn" data-action="focus-start">開始練習</button>';
+  $("play").innerHTML = html;
+  setPrompt("今天只練一個，選好按開始", "今天只練一個，選好按開始");
+}
+function renderChoiceBoard(opts, promptHtml, promptSay, statColor, statShape, answerName) {
+  var html = '<div class="piecerow" style="margin-top:6px">', i;
+  for (i = 0; i < opts.length; i++) {
+    html += '<button class="choice popin" aria-label="' + colorById(opts[i].color).name + '的' + shapeById(opts[i].shape).name + '" data-action="choice" data-shape="' + opts[i].shape + '" data-color="' + opts[i].color + '"' +
+      (opts[i].ok ? ' data-ok="1"' : "") + ">" + shapeSVG(opts[i].shape, colorById(opts[i].color).hex, 128) + "</button>";
+  }
+  html += "</div>";
+  $("play").innerHTML = html;
+  setPrompt(promptHtml, promptSay);
+  G.choiceHandler = function (el) {
+    if (el.getAttribute("data-ok") === "1") {
+      el.className += " right";
+      markCorrect(statColor || el.getAttribute("data-color"), statShape || el.getAttribute("data-shape"),
+        answerName + "，答對了");
+      nextRound(1050);
+    } else {
+      markWrong(el.getAttribute("data-color"), el.getAttribute("data-shape"),
+        document.querySelector('[data-ok="1"]'), "看這裡，這個才是" + answerName);
+      shake(el);
+    }
+  };
+}
+
+/* ---- B1 收集顏色 ---- */
+RENDERERS.collect = function () {
+  var tc = pick(COLORS), guard = 0;
+  while (tc.id === G.lastTarget && guard < 10) { tc = pick(COLORS); guard++; }
+  G.lastTarget = tc.id;
+  var totalItems = 6 + optCount();           /* 8–10 個 */
+  var targetCount = 3;
+  var items = [], i;
+  for (i = 0; i < targetCount; i++) items.push({ shape: pick(SHAPES).id, color: tc.id, ok: true });
+  var others = sample(COLORS, COLORS.length - 1, tc.id);
+  for (i = 0; i < totalItems - targetCount; i++) {
+    items.push({ shape: pick(SHAPES).id, color: others[i % others.length].id });
+  }
+  shuffle(items);
+  G.data.remaining = targetCount;
+  G.data.collected = 0;
+
+  var html = '<div class="collectwrap">';
+  for (i = 0; i < items.length; i++) {
+    html += '<button class="piece popin" aria-label="' + colorById(items[i].color).name + '的' + shapeById(items[i].shape).name + '" data-shape="' + items[i].shape + '" data-color="' + items[i].color + '"' +
+      (items[i].ok ? ' data-ok="1"' : "") + ">" + shapeSVG(items[i].shape, colorById(items[i].color).hex, 96) + "</button>";
+  }
+  html += '</div><div class="basket dropzone" role="button" aria-label="籃子" data-key="basket">籃子<span class="bcount" id="bcount">0 / ' + targetCount + "</span></div>";
+  $("play").innerHTML = html;
+  setPrompt('收集<span class="swatch" style="background:' + tc.hex + '"></span>' + tc.name + "的東西",
+    "收集" + tc.name + "的東西，放進籃子");
+
+  function attempt(piece) {
+    if (G.busy || piece.className.indexOf("gone") >= 0) return false;
+    if (piece.getAttribute("data-ok") === "1") {
+      piece.className += " gone";
+      G.data.collected++;
+      G.data.remaining--;
+      var bc = $("bcount");
+      if (bc) bc.innerHTML = G.data.collected + " / " + targetCount;
+      markCorrect(tc.id, piece.getAttribute("data-shape"), tc.name + "，收到了");
+      if (G.data.remaining <= 0) nextRound(1100);
+      return true;
+    }
+    var correctPiece = document.querySelector('[data-ok="1"]:not(.gone)');
+    markWrong(piece.getAttribute("data-color"), piece.getAttribute("data-shape"), correctPiece,
+      "要收集" + tc.name + "的喔");
+    shake(piece);
+    return false;
+  }
+  G.dropHandler = function (piece, zone) { return attempt(piece); };
+  G.pieceTap = function (piece) { attempt(piece); };
+};
+
+/* ---- B2 同色找朋友 ---- */
+RENDERERS.friend = function () {
+  var tc = pick(COLORS), guard = 0;
+  while (tc.id === G.lastTarget && guard < 10) { tc = pick(COLORS); guard++; }
+  G.lastTarget = tc.id;
+  var sampleShape = pick(SHAPES);
+  var n = optCount(), i;
+  var opts = [{ shape: sample(SHAPES, 1, sampleShape.id)[0].id, color: tc.id, ok: true }];
+  var others = sample(COLORS, n - 1, tc.id);
+  for (i = 0; i < others.length; i++) opts.push({ shape: pick(SHAPES).id, color: others[i].id });
+  shuffle(opts);
+
+  var html = '<div class="samplebox"><span class="lbl">找一樣顏色的</span>' +
+    shapeSVG(sampleShape.id, tc.hex, 96) + "</div>";
+  html += '<div class="piecerow" style="margin-top:2px">';
+  for (i = 0; i < opts.length; i++) {
+    html += '<button class="choice popin" aria-label="' + colorById(opts[i].color).name + '的' + shapeById(opts[i].shape).name + '" data-action="choice" data-shape="' + opts[i].shape + '" data-color="' + opts[i].color + '"' +
+      (opts[i].ok ? ' data-ok="1"' : "") + ">" + shapeSVG(opts[i].shape, colorById(opts[i].color).hex, 128) + "</button>";
+  }
+  html += "</div>";
+  $("play").innerHTML = html;
+  setPrompt("哪個和上面一樣顏色？", "哪個和上面一樣顏色？");
+  G.choiceHandler = function (el) {
+    if (el.getAttribute("data-ok") === "1") {
+      el.className += " right";
+      markCorrect(tc.id, el.getAttribute("data-shape"), "都是" + tc.name + "，答對了");
+      nextRound(1050);
+    } else {
+      markWrong(el.getAttribute("data-color"), el.getAttribute("data-shape"),
+        document.querySelector('[data-ok="1"]'), "這個才是" + tc.name);
+      shake(el);
+    }
+  };
+};
+
+/* ---- B3 填色畫畫 ---- */
+var PAINT_PICS = [
+  { name: "小屋子", regions: [
+    { d: "M200,30 L340,140 H60 Z", label: "屋頂" },
+    { d: "M95,140 H305 V285 H95 Z", label: "牆壁" },
+    { d: "M175,195 H225 V285 H175 Z", label: "門" },
+    { d: "M120,165 h45 v45 h-45 Z", label: "窗戶" },
+    { d: "M330,55 a34,34 0 1,0 0.01,0 Z", label: "太陽" },
+    { d: "M45,285 h310 v18 h-310 Z", label: "草地" }
+  ]},
+  { name: "小火箭", regions: [
+    { d: "M200,18 C248,70 258,150 250,215 H150 C142,150 152,70 200,18 Z", label: "火箭身體" },
+    { d: "M200,82 a30,30 0 1,0 0.01,0 Z", label: "窗戶" },
+    { d: "M150,180 L95,262 L152,238 Z", label: "左翅膀" },
+    { d: "M250,180 L305,262 L248,238 Z", label: "右翅膀" },
+    { d: "M172,238 C180,278 192,296 200,312 C208,296 220,278 228,238 Z", label: "火焰" },
+    { d: "M70,60 l7,18 l19,0 l-15,12 l6,19 l-17,-11 l-17,11 l6,-19 l-15,-12 l19,0 Z", label: "星星" }
+  ]},
+  { name: "小魚", regions: [
+    { d: "M70,160 C140,85 265,85 325,160 C265,235 140,235 70,160 Z", label: "魚身體" },
+    { d: "M318,160 L385,100 L385,220 Z", label: "尾巴" },
+    { d: "M185,105 C205,75 240,70 258,88 C235,100 210,108 185,105 Z", label: "魚鰭" },
+    { d: "M128,140 a15,15 0 1,0 0.01,0 Z", label: "眼睛" },
+    { d: "M55,70 a20,20 0 1,0 0.01,0 Z", label: "泡泡" },
+    { d: "M345,52 a15,15 0 1,0 0.01,0 Z", label: "小泡泡" }
+  ]}
+];
+RENDERERS.paint = function () {
+  var pic = PAINT_PICS[G.data.pic];
+  var i, html = '<div class="paintwrap"><svg width="520" height="416" viewBox="0 0 400 320">';
+  for (i = 0; i < pic.regions.length; i++) {
+    html += '<path class="paintregion" role="button" aria-label="' + pic.regions[i].label + '" data-action="paint-region" data-idx="' + i + '" d="' + pic.regions[i].d +
+      '" fill="#ffffff" stroke="#546e7a" stroke-width="5" stroke-linejoin="round"/>';
+  }
+  html += '</svg></div><div class="palette" id="palette">';
+  for (i = 0; i < COLORS.length; i++) {
+    html += '<button class="pal' + (G.data.paintColor === COLORS[i].id ? " selected" : "") +
+      '" data-action="paint-color" data-id="' + COLORS[i].id + '" style="background:' + COLORS[i].hex +
+      '" aria-label="' + COLORS[i].name + '"></button>';
+  }
+  html += '</div><div class="piecerow" style="margin-top:6px">' +
+    '<button class="bigbtn alt" data-action="paint-next">換一張圖</button>' +
+    '<button class="bigbtn" data-action="paint-done">畫好了！</button></div>';
+  $("play").innerHTML = html;
+  setPrompt("幫" + pic.name + "塗顏色", "選一個顏色，再點圖畫，幫" + pic.name + "塗顏色");
+};
+
+/* ---- B4 描形狀 ---- */
+RENDERERS.trace = function () {
+  var shape = G.data.list[G.round];
+  var color = pick(COLORS);
+  G.data.traceShape = shape.id;
+  G.data.traceColor = color.id;
+  var html = '<div class="tracewrap" id="traceWrap"><svg id="traceSvg" width="440" height="440" viewBox="0 0 440 440">';
+  html += '<g transform="translate(40,40) scale(3.6)"><path id="tracePath" d="' + shape.d +
+    '" fill="rgba(0,0,0,0)" stroke="' + color.hex + '" stroke-width="2.4" stroke-dasharray="4 3.4" stroke-linejoin="round"/></g>';
+  html += '<g id="traceDots"></g></svg></div>';
+  $("play").innerHTML = html;
+  setPrompt("用手指描一描" + shape.name, "用手指沿著線，描一描" + shape.name);
+
+  var path = $("tracePath"), dotsG = $("traceDots");
+  var len = 0;
+  try { len = path.getTotalLength(); } catch (e) { len = 0; }
+  var N = 26, pts = [], i, p;
+  for (i = 0; i < N; i++) {
+    p = len ? path.getPointAtLength(len * i / N) : { x: 50, y: 50 };
+    pts.push({ x: 40 + p.x * 3.6, y: 40 + p.y * 3.6, hit: false });
+  }
+  G.data.tracePts = pts;
+  G.data.traceHit = 0;
+  var dotsHtml = "";
+  for (i = 0; i < N; i++) {
+    dotsHtml += '<circle id="tdot' + i + '" cx="' + pts[i].x.toFixed(1) + '" cy="' + pts[i].y.toFixed(1) +
+      '" r="13" fill="#eceff1" stroke="#b0bec5" stroke-width="3"/>';
+  }
+  try { dotsG.innerHTML = dotsHtml; } catch (e) {}
+  if (!dotsG.childNodes || dotsG.childNodes.length === 0) {
+    try {
+      for (i = 0; i < N; i++) {
+        var circ = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circ.setAttribute("id", "tdot" + i);
+        circ.setAttribute("cx", pts[i].x.toFixed(1));
+        circ.setAttribute("cy", pts[i].y.toFixed(1));
+        circ.setAttribute("r", "13");
+        circ.setAttribute("fill", "#eceff1");
+        circ.setAttribute("stroke", "#b0bec5");
+        circ.setAttribute("stroke-width", "3");
+        dotsG.appendChild(circ);
+      }
+    } catch (e2) {}
+  }
+};
+function traceMove(clientX, clientY) {
+  if (G.mode !== "trace" || G.busy || !G.data.tracePts) return;
+  var svg = $("traceSvg");
+  if (!svg) return;
+  var r = svg.getBoundingClientRect();
+  var x = (clientX - r.left) * 440 / r.width;
+  var y = (clientY - r.top) * 440 / r.height;
+  var pts = G.data.tracePts, i, changed = false;
+  for (i = 0; i < pts.length; i++) {
+    if (!pts[i].hit) {
+      var dx = x - pts[i].x, dy = y - pts[i].y;
+      if (dx * dx + dy * dy < 52 * 52) {
+        pts[i].hit = true;
+        G.data.traceHit++;
+        changed = true;
+        var dot = $("tdot" + i);
+        if (dot) { dot.setAttribute("fill", colorById(G.data.traceColor).hex); dot.setAttribute("stroke", "#ffffff"); }
+      }
+    }
+  }
+  if (changed) {
+    soundPop();
+    if (G.data.traceHit >= Math.ceil(pts.length * 0.82)) {
+      markCorrect(G.data.traceColor, G.data.traceShape, shapeById(G.data.traceShape).name + "描好了，好棒");
+      nextRound(1100);
+    }
+  }
+}
+
+/* ---- A5/B5 變色機（混色） ---- */
+RENDERERS.mixer = function () {
+  var slots = G.data.slots, i;
+  function slotBtn(idx) {
+    if (slots[idx]) {
+      var c = colorById(slots[idx]);
+      return '<button class="mixslot" data-action="mix-slot" data-idx="' + idx + '" style="background:' + c.hex +
+        ';color:' + (c.id === "yellow" || c.id === "white" ? "#5d4037" : "#ffffff") + '">' + c.name + "</button>";
+    }
+    return '<button class="mixslot" data-action="mix-slot" data-idx="' + idx + '">選顏色</button>';
+  }
+  var html = '<div class="mixrow">' + slotBtn(0) + '<span class="mixop">＋</span>' + slotBtn(1) +
+    '<span class="mixop">＝</span><div class="mixresult" id="mixResult">？</div></div>';
+  html += '<div class="palette">';
+  for (i = 0; i < COLORS.length; i++) {
+    html += '<button class="pal" data-action="mix-pick" data-id="' + COLORS[i].id + '" style="background:' + COLORS[i].hex +
+      '" aria-label="' + COLORS[i].name + '"></button>';
+  }
+  html += '</div><button class="bigbtn" data-action="mix-go"' + (slots[0] && slots[1] ? "" : " disabled") + ">攪一攪！</button>";
+  $("play").innerHTML = html;
+  setPrompt("選兩個顏色，攪一攪看變什麼", "選兩個顏色，按攪一攪，看會變成什麼顏色");
+};
+function mixColors(aId, bId) {
+  var key = [aId, bId].sort().join("+");
+  if (MIX_MAP[key]) return MIX_MAP[key];
+  if (aId === bId) return aId;
+  function rgb(hex) {
+    return [parseInt(hex.substr(1, 2), 16), parseInt(hex.substr(3, 2), 16), parseInt(hex.substr(5, 2), 16)];
+  }
+  var ra = rgb(colorById(aId).hex), rb = rgb(colorById(bId).hex);
+  var avg = [(ra[0] + rb[0]) / 2, (ra[1] + rb[1]) / 2, (ra[2] + rb[2]) / 2];
+  var best = COLORS[0], bestD = 1e9, i;
+  for (i = 0; i < COLORS.length; i++) {
+    var rc = rgb(COLORS[i].hex);
+    var d = (avg[0] - rc[0]) * (avg[0] - rc[0]) + (avg[1] - rc[1]) * (avg[1] - rc[1]) + (avg[2] - rc[2]) * (avg[2] - rc[2]);
+    if (d < bestD) { bestD = d; best = COLORS[i]; }
+  }
+  return best.id;
+}
+
+/* ---- C1 拼圖小屋 ---- */
+var PUZZLES = [
+  { name: "小屋子", slots: [
+    { shape: "triangle", color: "red",    x: 36, y: 0,  w: 28 },
+    { shape: "square",   color: "yellow", x: 38, y: 44, w: 24 },
+    { shape: "square",   color: "brown",  x: 45, y: 69, w: 10 },
+    { shape: "circle",   color: "blue",   x: 40.5, y: 50, w: 8 },
+    { shape: "circle",   color: "orange", x: 84, y: 4,  w: 14 }
+  ]},
+  { name: "小火箭", slots: [
+    { shape: "triangle", color: "red",    x: 41, y: 1,  w: 18 },
+    { shape: "oval",     color: "gray",   x: 38, y: 22, w: 24 },
+    { shape: "circle",   color: "blue",   x: 45, y: 38, w: 11 },
+    { shape: "triangle", color: "orange", x: 24, y: 62, w: 16 },
+    { shape: "star",     color: "yellow", x: 82, y: 8,  w: 14 }
+  ]}
+];
+RENDERERS.puzzle = function () {
+  var pz = PUZZLES[G.round % PUZZLES.length];
+  G.data.remaining = pz.slots.length;
+  var i, html = '<div class="puzzleboard">';
+  for (i = 0; i < pz.slots.length; i++) {
+    var s = pz.slots[i];
+    html += '<div class="pslot dropzone" role="button" aria-label="' + shapeById(s.shape).name + '的位置" data-key="' + i + '" style="left:' + s.x + "%;top:" + s.y + "%;width:" + s.w + "%;height:" + (s.w * 1.72) + '%">' +
+      outlineSVG(s.shape, 100) + "</div>";
+  }
+  html += '</div><div class="piecerow">';
+  var order = shuffle(pz.slots.map(function (s, idx) { return idx; }));
+  for (i = 0; i < order.length; i++) {
+    var sl = pz.slots[order[i]];
+    html += '<button class="piece popin" aria-label="' + colorById(sl.color).name + '的' + shapeById(sl.shape).name + '" data-key="' + order[i] + '" data-shape="' + sl.shape + '" data-color="' + sl.color +
+      '" style="width:118px;height:118px">' + shapeSVG(sl.shape, colorById(sl.color).hex, 92) + "</button>";
+  }
+  html += "</div>";
+  $("play").innerHTML = html;
+  setPrompt("把形狀拼成" + pz.name, "把下面的形狀，放到對的輪廓位置，拼成" + pz.name);
+
+  G.dropHandler = function (piece, zone) {
+    if (zone.className.indexOf("filled") >= 0) return false;
+    var pShape = piece.getAttribute("data-shape"), pColor = piece.getAttribute("data-color");
+    if (piece.getAttribute("data-key") === zone.getAttribute("data-key")) {
+      zone.className += " filled";
+      zone.innerHTML = shapeSVG(pShape, colorById(pColor).hex, 100);
+      piece.className += " gone";
+      if (G.selected === piece) G.selected = null;
+      G.data.remaining--;
+      markCorrect(pColor, pShape, shapeById(pShape).name + "放好了");
+      if (G.data.remaining <= 0) nextRound(1200);
+      return true;
+    }
+    var correctZone = findZone(piece.getAttribute("data-key"));
+    markWrong(pColor, pShape, correctZone, "這個" + shapeById(pShape).name + "要放在這裡");
+    return false;
+  };
+};
+
+/* ---- C2 數一數 ---- */
+RENDERERS.count = function () {
+  var maxN = G.round < 2 ? 3 : 5;
+  var n = 1 + rand(maxN), guard = 0;
+  while (n === G.data.lastCount && guard < 10) { n = 1 + rand(maxN); guard++; }
+  G.data.lastCount = n;
+  var shape = pick(SHAPES), color = pick(COLORS);
+  G.data.counted = 0;
+  var opts = [n], i;
+  while (opts.length < optCount()) {
+    var v = 1 + rand(5);
+    if (opts.indexOf(v) < 0) opts.push(v);
+  }
+  shuffle(opts);
+
+  var html = '<div class="countstage">';
+  for (i = 0; i < n; i++) {
+    html += '<button class="countobj popin" aria-label="點我數一數" data-action="count-obj">' + shapeSVG(shape.id, color.hex, 96) +
+      '<span class="cnum"></span></button>';
+  }
+  html += '</div><div class="piecerow" style="margin-top:8px">';
+  for (i = 0; i < opts.length; i++) {
+    html += '<button class="numbtn" data-action="count-num" data-val="' + opts[i] + '"' +
+      (opts[i] === n ? ' data-ok="1"' : "") + ">" + opts[i] + "</button>";
+  }
+  html += "</div>";
+  $("play").innerHTML = html;
+  setPrompt("數一數，有幾個" + shape.name + "？", "點一點" + shape.name + "數一數，有幾個？");
+  G.data.countAnswer = n;
+  G.data.countShape = shape.id;
+  G.data.countColor = color.id;
+};
+
+/* ---- C3 大小排排站 ---- */
+RENDERERS.size = function () {
+  var shape = pick(SHAPES), color = pick(COLORS);
+  var ascending = G.round % 2 === 0;
+  G.data.sizeOrder = ascending ? [0, 1, 2] : [2, 1, 0];  /* 0小 1中 2大 */
+  G.data.sizeStep = 0;
+  var sizes = [78, 122, 172];
+  var order = shuffle([0, 1, 2]);
+  var html = '<div class="sizerow">', i;
+  for (i = 0; i < 3; i++) {
+    var lvl = order[i];
+    html += '<button class="sizepiece popin" aria-label="' + shape.name + '" data-action="size-pick" data-lvl="' + lvl + '">' +
+      shapeSVG(shape.id, color.hex, sizes[lvl]) + '<span class="rank"></span></button>';
+  }
+  html += "</div>";
+  $("play").innerHTML = html;
+  setPrompt(ascending ? "從最小的開始點" : "從最大的開始點",
+    ascending ? "從最小的" + shape.name + "開始點，再點中間的，最後點最大的"
+              : "從最大的" + shape.name + "開始點，再點中間的，最後點最小的");
+  G.data.sizeShape = shape.id;
+  G.data.sizeColor = color.id;
+};
+
+/* ---- C4 規律接龍 ---- */
+RENDERERS.pattern = function () {
+  var unitLen = G.round < 3 ? 2 : 3;
+  var shapes = sample(SHAPES, unitLen);
+  var colors = sample(COLORS, unitLen);
+  var unit = [], i;
+  for (i = 0; i < unitLen; i++) unit.push({ shape: shapes[i].id, color: colors[i].id });
+  var showN = 5;
+  var seq = [];
+  for (i = 0; i < showN; i++) seq.push(unit[i % unitLen]);
+  var answer = unit[showN % unitLen];
+  var opts = [{ shape: answer.shape, color: answer.color, ok: true }];
+  for (i = 0; i < unit.length && opts.length < 3; i++) {
+    if (unit[i].shape !== answer.shape) opts.push({ shape: unit[i].shape, color: unit[i].color });
+  }
+  while (opts.length < 3) {
+    var extra = { shape: pick(SHAPES).id, color: pick(COLORS).id };
+    if (extra.shape !== answer.shape) opts.push(extra);
+  }
+  shuffle(opts);
+
+  var html = '<div class="seqrow">';
+  for (i = 0; i < seq.length; i++) {
+    html += '<div class="seqitem">' + shapeSVG(seq[i].shape, colorById(seq[i].color).hex, 84) + "</div>";
+  }
+  html += '<div class="seqitem ask" id="seqAsk">？</div></div>';
+  html += '<div class="piecerow">';
+  for (i = 0; i < opts.length; i++) {
+    html += '<button class="choice popin" aria-label="' + colorById(opts[i].color).name + '的' + shapeById(opts[i].shape).name + '" data-action="choice" data-shape="' + opts[i].shape + '" data-color="' + opts[i].color + '"' +
+      (opts[i].ok ? ' data-ok="1"' : "") + ">" + shapeSVG(opts[i].shape, colorById(opts[i].color).hex, 118) + "</button>";
+  }
+  html += "</div>";
+  $("play").innerHTML = html;
+  setPrompt("下一個是什麼？", "看一看規律，下一個是什麼？");
+  G.choiceHandler = function (el) {
+    if (el.getAttribute("data-ok") === "1") {
+      var ask = $("seqAsk");
+      if (ask) {
+        ask.className = "seqitem filledq";
+        ask.innerHTML = shapeSVG(answer.shape, colorById(answer.color).hex, 84);
+      }
+      el.className += " right";
+      markCorrect(answer.color, answer.shape, colorById(answer.color).name + "的" + shapeById(answer.shape).name + "，答對了");
+      nextRound(1150);
+    } else {
+      markWrong(el.getAttribute("data-color"), el.getAttribute("data-shape"),
+        document.querySelector('[data-ok="1"]'), "再看看前面的規律，這個才是下一個");
+      shake(el);
+    }
+  };
+};
+
+/* ---- C5 記憶翻牌 ---- */
+RENDERERS.memory = function () {
+  var pairs = Math.min(2 + optCount(), 4);   /* 4–? 實際 4 對上限，2選項時3對 */
+  if (optCount() <= 2) pairs = 3;
+  var shapes = sample(SHAPES, pairs);
+  var colors = sample(COLORS, pairs);
+  var deck = [], i;
+  for (i = 0; i < pairs; i++) {
+    deck.push({ shape: shapes[i].id, color: colors[i].id, key: shapes[i].id + "-" + colors[i].id });
+    deck.push({ shape: shapes[i].id, color: colors[i].id, key: shapes[i].id + "-" + colors[i].id });
+  }
+  shuffle(deck);
+  G.data.memOpen = [];
+  G.data.memLeft = pairs;
+  var html = '<div class="memwrap">';
+  for (i = 0; i < deck.length; i++) {
+    html += '<button class="memcard back popin" aria-label="翻牌" data-action="mem-card" data-key="' + deck[i].key +
+      '" data-shape="' + deck[i].shape + '" data-color="' + deck[i].color + '">' +
+      shapeSVG("star", "rgba(255,247,224,0.85)", 74) + "</button>";
+  }
+  html += "</div>";
+  $("play").innerHTML = html;
+  setPrompt("翻出兩張一樣的牌", "翻翻看，找出兩張一樣的牌");
+};
+function memFlip(card) {
+  if (G.busy) return;
+  if (card.className.indexOf("back") < 0) return;
+  card.className = card.className.replace(" back", "");
+  card.innerHTML = shapeSVG(card.getAttribute("data-shape"), colorById(card.getAttribute("data-color")).hex, 104);
+  soundPop();
+  speak(colorById(card.getAttribute("data-color")).name + "的" + shapeById(card.getAttribute("data-shape")).name);
+  G.data.memOpen.push(card);
+  if (G.data.memOpen.length === 2) {
+    var a = G.data.memOpen[0], b = G.data.memOpen[1];
+    G.data.memOpen = [];
+    if (a.getAttribute("data-key") === b.getAttribute("data-key")) {
+      a.className += " matched"; b.className += " matched";
+      G.data.memLeft--;
+      setTimeout(function () {
+        if (G.mode !== "memory" || G.screen !== "game") return;
+        markCorrect(a.getAttribute("data-color"), a.getAttribute("data-shape"), "找到一對了，好棒");
+        if (G.data.memLeft <= 0) nextRound(700);
+      }, 350);
+    } else {
+      G.busy = true;
+      setTimeout(function () {
+        a.className += " back"; b.className += " back";
+        a.innerHTML = shapeSVG("star", "rgba(255,247,224,0.85)", 74);
+        b.innerHTML = shapeSVG("star", "rgba(255,247,224,0.85)", 74);
+        G.busy = false;
+        soundSoft();
+      }, 1050);
+    }
+  }
+}
+
+
+/* ---- D1 形狀拼圖畫 ---- */
+var PICTURES = [
+  { name: "小房子", slots: [
+    { shape: "triangle", color: "red",    x: 33, y: 1,  w: 34 },
+    { shape: "square",   color: "yellow", x: 38, y: 43, w: 24 },
+    { shape: "circle",   color: "blue",   x: 41, y: 49, w: 9 },
+    { shape: "square",   color: "brown",  x: 52, y: 64, w: 11 },
+    { shape: "circle",   color: "orange", x: 83, y: 4,  w: 14 }
+  ]},
+  { name: "大樹", slots: [
+    { shape: "circle",   color: "green",  x: 36, y: 2,  w: 28 },
+    { shape: "square",   color: "brown",  x: 45, y: 58, w: 11 },
+    { shape: "circle",   color: "red",    x: 44, y: 20, w: 9 },
+    { shape: "star",     color: "yellow", x: 80, y: 6,  w: 15 },
+    { shape: "semicircle", color: "green", x: 16, y: 72, w: 18 }
+  ]},
+  { name: "小汽車", slots: [
+    { shape: "trapezoid", color: "blue",  x: 36, y: 8,  w: 28 },
+    { shape: "rectangle", color: "red",   x: 22, y: 34, w: 56 },
+    { shape: "circle",   color: "black",  x: 29, y: 66, w: 13 },
+    { shape: "circle",   color: "black",  x: 61, y: 66, w: 13 },
+    { shape: "circle",   color: "yellow", x: 84, y: 4,  w: 13 }
+  ]},
+  { name: "小魚", slots: [
+    { shape: "oval",     color: "orange", x: 24, y: 24, w: 46 },
+    { shape: "triangle", color: "pink",   x: 70, y: 30, w: 20 },
+    { shape: "circle",   color: "blue",   x: 33, y: 40, w: 10 },
+    { shape: "semicircle", color: "yellow", x: 43, y: 6, w: 18 },
+    { shape: "star",     color: "purple", x: 8,  y: 8,  w: 14 }
+  ]},
+  { name: "小船", slots: [
+    { shape: "triangle", color: "white",  x: 40, y: 2,  w: 24 },
+    { shape: "trapezoid", color: "brown", x: 30, y: 42, w: 40 },
+    { shape: "circle",   color: "yellow", x: 82, y: 4,  w: 14 },
+    { shape: "semicircle", color: "blue", x: 14, y: 74, w: 16 },
+    { shape: "heart",    color: "pink",   x: 8,  y: 10, w: 14 }
+  ]}
+];
+RENDERERS.picture = function () {
+  var order = G.data.picOrder || [0, 1, 2, 3, 4];
+  var pic = PICTURES[order[G.round % order.length]];
+  G.data.remaining = pic.slots.length;
+  G.data.picName = pic.name;
+  var i, html = '<div class="puzzleboard">';
+  for (i = 0; i < pic.slots.length; i++) {
+    var s = pic.slots[i];
+    html += '<div class="pslot dropzone" role="button" aria-label="' + shapeById(s.shape).name + '的位置" data-shape="' + s.shape +
+      '" style="left:' + s.x + "%;top:" + s.y + "%;width:" + s.w + "%;height:" + (s.w * 1.72) + '%">' +
+      shapeSVG(s.shape, "#cfd8dc", 100, "#78909c", true) + "</div>";
+  }
+  html += '</div><div class="piecerow">';
+  var idxs = shuffle(pic.slots.map(function (s2, idx) { return idx; }));
+  for (i = 0; i < idxs.length; i++) {
+    var sl = pic.slots[idxs[i]];
+    html += '<button class="piece popin" aria-label="' + colorById(sl.color).name + '的' + shapeById(sl.shape).name +
+      '" data-shape="' + sl.shape + '" data-color="' + sl.color + '" style="width:118px;height:118px">' +
+      shapeSVG(sl.shape, colorById(sl.color).hex, 92) + "</button>";
+  }
+  html += "</div>";
+  $("play").innerHTML = html;
+  setPrompt("把形狀拼成" + pic.name, "把下面的形狀積木，放到灰色輪廓的位置，拼成" + pic.name);
+
+  G.dropHandler = function (piece, zone) {
+    if (zone.className.indexOf("filled") >= 0) return false;
+    var pShape = piece.getAttribute("data-shape"), pColor = piece.getAttribute("data-color");
+    if (zone.getAttribute("data-shape") === pShape) {
+      zone.className += " filled";
+      zone.innerHTML = shapeSVG(pShape, colorById(pColor).hex, 100);
+      piece.className = piece.className.replace(" selected", "") + " gone";
+      if (G.selected === piece) G.selected = null;
+      G.data.remaining--;
+      if (G.data.remaining <= 0) {
+        markCorrect(pColor, pShape, "拼好了，這是" + G.data.picName + "！");
+        burstStars();
+        nextRound(1500);
+      } else {
+        markCorrect(pColor, pShape, shapeById(pShape).name + "放好了");
+      }
+      return true;
+    }
+    var zones = document.querySelectorAll(".dropzone"), hint = null, j;
+    for (j = 0; j < zones.length; j++) {
+      if (zones[j].getAttribute("data-shape") === pShape && zones[j].className.indexOf("filled") < 0) { hint = zones[j]; break; }
+    }
+    markWrong(pColor, pShape, hint, "這個" + shapeById(pShape).name + "要放在這裡");
+    return false;
+  };
+};
+
+/* ---- D2 連連看 ---- */
+RENDERERS.link = function () {
+  var shapes = sample(SHAPES, 3), colors = sample(COLORS, 3), i;
+  var pairs = [];
+  for (i = 0; i < 3; i++) pairs.push({ shape: shapes[i].id, color: colors[i].id, key: shapes[i].id + "-" + colors[i].id });
+  var left = shuffle(pairs.slice()), right = shuffle(pairs.slice());
+  var guard = 0;
+  while (guard < 12 && left[0].key === right[0].key && left[1].key === right[1].key) { right = shuffle(pairs.slice()); guard++; }
+  G.data.linkLeft = 3;
+  G.data.linkSel = null;
+  G.data.linkDone = [];
+  function col(items, side) {
+    var h = '<div class="linkcol">', j;
+    for (j = 0; j < items.length; j++) {
+      h += '<button class="linkitem popin" aria-label="' + colorById(items[j].color).name + '的' + shapeById(items[j].shape).name +
+        '" data-action="link-item" data-side="' + side + '" data-key="' + items[j].key +
+        '" data-shape="' + items[j].shape + '" data-color="' + items[j].color + '">' +
+        shapeSVG(items[j].shape, colorById(items[j].color).hex, 104) + "</button>";
+    }
+    return h + "</div>";
+  }
+  $("play").innerHTML = '<div class="linkwrap" id="linkWrap">' +
+    '<svg class="linklines" id="linkLines" aria-hidden="true"></svg>' +
+    col(left, "L") + col(right, "R") + "</div>";
+  setPrompt("點左邊，再點右邊一樣的", "點左邊一個，再點右邊一樣的，把它們連起來");
+};
+function redrawLinkLines() {
+  if (G.mode !== "link" || !G.data.linkDone) return;
+  var wrap = $("linkWrap"), svg = $("linkLines");
+  if (!wrap || !svg) return;
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  var wr = wrap.getBoundingClientRect(), i;
+  for (i = 0; i < G.data.linkDone.length; i++) {
+    var d = G.data.linkDone[i];
+    var a = document.querySelector('[data-side="L"][data-key="' + d.key + '"]');
+    var b = document.querySelector('[data-side="R"][data-key="' + d.key + '"]');
+    if (!a || !b) continue;
+    var ar = a.getBoundingClientRect(), br = b.getBoundingClientRect();
+    var line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", ar.right - wr.left - 4);
+    line.setAttribute("y1", ar.top + ar.height / 2 - wr.top);
+    line.setAttribute("x2", br.left - wr.left + 4);
+    line.setAttribute("y2", br.top + br.height / 2 - wr.top);
+    line.setAttribute("stroke", colorById(d.color).hex);
+    line.setAttribute("stroke-width", "9");
+    line.setAttribute("stroke-linecap", "round");
+    svg.appendChild(line);
+  }
+}
+function linkPick(el) {
+  if (G.busy || el.className.indexOf("done") >= 0) return;
+  var sel = G.data.linkSel;
+  var name = colorById(el.getAttribute("data-color")).name + "的" + shapeById(el.getAttribute("data-shape")).name;
+  if (!sel || sel.getAttribute("data-side") === el.getAttribute("data-side")) {
+    if (sel) sel.className = sel.className.replace(" selected", "");
+    if (sel === el) { G.data.linkSel = null; return; }
+    G.data.linkSel = el;
+    el.className += " selected";
+    soundPop();
+    speak(name + "，找另一邊一樣的");
+    return;
+  }
+  if (sel.getAttribute("data-key") === el.getAttribute("data-key")) {
+    sel.className = sel.className.replace(" selected", "") + " done";
+    el.className += " done";
+    G.data.linkSel = null;
+    G.data.linkDone.push({ key: el.getAttribute("data-key"), color: el.getAttribute("data-color") });
+    redrawLinkLines();
+    G.data.linkLeft--;
+    markCorrect(el.getAttribute("data-color"), el.getAttribute("data-shape"), name + "，連起來了");
+    if (G.data.linkLeft <= 0) nextRound(1300);
+  } else {
+    var hint = document.querySelector('[data-side="' + el.getAttribute("data-side") + '"][data-key="' + sel.getAttribute("data-key") + '"]');
+    markWrong(el.getAttribute("data-color"), el.getAttribute("data-shape"), hint,
+      "要找和左邊一樣的" + colorById(sel.getAttribute("data-color")).name + "的" + shapeById(sel.getAttribute("data-shape")).name);
+    shake(el);
+  }
+}
+
+/* ---- D3 找不同 ---- */
+RENDERERS.odd = function () {
+  var n = settings.options > 0 ? settings.options : 4;
+  var byColor = G.round % 2 === 0;
+  var baseShape = pick(SHAPES), baseColor = pick(COLORS);
+  var oddShape = baseShape, oddColor = baseColor;
+  if (byColor) {
+    oddColor = sample(COLORS, 1, baseColor.id)[0];
+    var og = 0;
+    while (og < 12 && ((baseColor.id === "white" && oddColor.id === "gray") || (baseColor.id === "gray" && oddColor.id === "white"))) {
+      oddColor = pick(COLORS); og++;
+      if (oddColor.id === baseColor.id) oddColor = sample(COLORS, 1, baseColor.id)[0];
+    }
+  }
+  else oddShape = sample(SHAPES, 1, baseShape.id)[0];
+  var oddPos = rand(n), i;
+  var html = '<div class="piecerow" style="margin-top:0">';
+  for (i = 0; i < n; i++) {
+    var isOdd = i === oddPos;
+    var sh = isOdd ? oddShape : baseShape;
+    var co = isOdd ? oddColor : baseColor;
+    html += '<button class="choice popin" aria-label="' + co.name + '的' + sh.name + '" data-action="choice" data-shape="' + sh.id +
+      '" data-color="' + co.id + '"' + (isOdd ? ' data-ok="1"' : "") + ">" + shapeSVG(sh.id, co.hex, 126) + "</button>";
+  }
+  html += "</div>";
+  $("play").innerHTML = html;
+  setPrompt("哪一個不一樣？", "看一看，哪一個不一樣？");
+  setMascot("surprised");
+  G.choiceHandler = function (el) {
+    if (el.getAttribute("data-ok") === "1") {
+      el.className += " right";
+      var say = byColor
+        ? "找到了！這是" + oddColor.name + "的，其他是" + baseColor.name + "的"
+        : "找到了！這是" + oddShape.name + "，其他是" + baseShape.name;
+      markCorrect(oddColor.id, oddShape.id, say);
+      nextRound(1400);
+    } else {
+      markWrong(el.getAttribute("data-color"), el.getAttribute("data-shape"),
+        document.querySelector('[data-ok="1"]'), "再仔細看一看，不一樣的在這裡");
+      shake(el);
+    }
+  };
+};
+
+/* ---- D4 分類收納箱 ---- */
+RENDERERS.sort = function () {
+  var byShape = G.round === 1;
+  var cats = byShape ? sample(SHAPES, 2) : sample(COLORS, 2);
+  var items = [], i, j;
+  for (i = 0; i < 2; i++) {
+    for (j = 0; j < 3; j++) {
+      if (byShape) items.push({ shape: cats[i].id, color: pick(COLORS).id, cat: cats[i].id });
+      else items.push({ shape: pick(SHAPES).id, color: cats[i].id, cat: cats[i].id });
+    }
+  }
+  shuffle(items);
+  G.data.remaining = items.length;
+  G.data.sortCounts = {};
+  G.data.sortCounts[cats[0].id] = 0;
+  G.data.sortCounts[cats[1].id] = 0;
+  G.data.sortCats = cats;
+  G.data.sortByShape = byShape;
+
+  var html = '<div class="collectwrap">';
+  for (i = 0; i < items.length; i++) {
+    html += '<button class="piece popin" aria-label="' + colorById(items[i].color).name + '的' + shapeById(items[i].shape).name +
+      '" data-shape="' + items[i].shape + '" data-color="' + items[i].color + '" data-cat="' + items[i].cat + '">' +
+      shapeSVG(items[i].shape, colorById(items[i].color).hex, 96) + "</button>";
+  }
+  html += '</div><div class="sortbins">';
+  for (i = 0; i < 2; i++) {
+    var face = byShape
+      ? shapeSVG(cats[i].id, "#90a4ae", 72)
+      : '<div class="binswatch" style="background:' + cats[i].hex + '"></div>';
+    html += '<div class="sortbin dropzone" role="button" aria-label="' + cats[i].name + '箱子" data-key="' + cats[i].id + '">' +
+      face + '<div class="binlabel">' + cats[i].name + '箱</div>' +
+      '<div class="bincount" id="binCount-' + cats[i].id + '">0 / 3</div></div>';
+  }
+  html += "</div>";
+  $("play").innerHTML = html;
+  if (byShape) setPrompt("照形狀分一分", "把" + cats[0].name + "和" + cats[1].name + "，分進自己的箱子");
+  else setPrompt("照顏色分一分", "把" + cats[0].name + "的和" + cats[1].name + "的，分進自己的箱子");
+
+  G.dropHandler = function (piece, zone) {
+    if (piece.className.indexOf("gone") >= 0) return false;
+    var pShape = piece.getAttribute("data-shape"), pColor = piece.getAttribute("data-color");
+    var cat = piece.getAttribute("data-cat");
+    if (zone.getAttribute("data-key") === cat) {
+      piece.className = piece.className.replace(" selected", "") + " gone";
+      if (G.selected === piece) G.selected = null;
+      G.data.sortCounts[cat]++;
+      var bc = $("binCount-" + cat);
+      if (bc) bc.innerHTML = G.data.sortCounts[cat] + " / 3";
+      G.data.remaining--;
+      var catName = byShape ? shapeById(cat).name : colorById(cat).name;
+      if (G.data.remaining <= 0) {
+        markCorrect(pColor, pShape, "分好了！" + cats[0].name + "一箱，" + cats[1].name + "一箱");
+        burstStars();
+        nextRound(1500);
+      } else {
+        markCorrect(pColor, pShape, catName + "，放進" + catName + "箱");
+      }
+      return true;
+    }
+    markWrong(pColor, pShape, findZone(cat),
+      byShape ? "這個是" + shapeById(pShape).name + "，要放進" + shapeById(cat).name + "箱"
+              : "這個是" + colorById(pColor).name + "的，要放進" + colorById(cat).name + "箱");
+    return false;
+  };
+};
+
+/* ---- D5 形狀變變變 ---- */
+var MORPHS = [
+  { shape: "circle",    color: "yellow", items: ["太陽", "餅乾"] },
+  { shape: "triangle",  color: "red",    items: ["屋頂", "披薩"] },
+  { shape: "square",    color: "orange", items: ["吐司", "窗戶"] },
+  { shape: "heart",     color: "pink",   items: ["愛心氣球", "愛心棒棒糖"] },
+  { shape: "star",      color: "yellow", items: ["海星", "星星魔杖"] },
+  { shape: "rectangle", color: "blue",   items: ["書本", "公車"] },
+  { shape: "diamond",   color: "purple", items: ["風箏", "寶石"] },
+  { shape: "oval",      color: "green",  items: ["雞蛋", "橄欖球"] }
+];
+function morphFace(cx, cy, ink) {
+  ink = ink || "#263238";
+  return '<circle cx="' + (cx - 22) + '" cy="' + (cy + 12) + '" r="10" fill="#ff8a80" opacity="0.55"/>' +
+    '<circle cx="' + (cx + 22) + '" cy="' + (cy + 12) + '" r="10" fill="#ff8a80" opacity="0.55"/>' +
+    '<circle cx="' + (cx - 15) + '" cy="' + cy + '" r="5.5" fill="' + ink + '"/>' +
+    '<circle cx="' + (cx + 15) + '" cy="' + cy + '" r="5.5" fill="' + ink + '"/>' +
+    '<path d="M' + (cx - 14) + "," + (cy + 13) + " Q" + cx + "," + (cy + 26) + " " + (cx + 14) + "," + (cy + 13) +
+    '" fill="none" stroke="' + ink + '" stroke-width="5" stroke-linecap="round"/>';
+}
+function morphItemSVG(shapeId, idx, size) {
+  var ink = ' stroke="rgba(0,0,0,0.20)" stroke-width="5" stroke-linejoin="round"';
+  var h = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 200 200" aria-hidden="true">';
+  if (shapeId === "circle" && idx === 0) {
+    var rays = [[100,14,100,38],[160,40,144,56],[186,100,162,100],[160,160,144,144],[100,186,100,162],[40,160,56,144],[14,100,38,100],[40,40,56,56]], i;
+    for (i = 0; i < rays.length; i++) {
+      h += '<line x1="' + rays[i][0] + '" y1="' + rays[i][1] + '" x2="' + rays[i][2] + '" y2="' + rays[i][3] +
+        '" stroke="#fb8c00" stroke-width="11" stroke-linecap="round"/>';
+    }
+    h += '<circle cx="100" cy="100" r="54" fill="#fdd835"' + ink + "/>" + morphFace(100, 94, "#5d4037");
+  } else if (shapeId === "circle") {
+    h += '<circle cx="100" cy="100" r="72" fill="#d7a05a"' + ink + "/>" +
+      '<circle cx="66" cy="70" r="10" fill="#5d4037"/><circle cx="128" cy="58" r="8" fill="#5d4037"/>' +
+      '<circle cx="140" cy="118" r="10" fill="#5d4037"/><circle cx="58" cy="132" r="8" fill="#5d4037"/>' +
+      '<circle cx="102" cy="150" r="7" fill="#5d4037"/>' + morphFace(100, 96);
+  } else if (shapeId === "triangle" && idx === 0) {
+    h += '<rect x="48" y="98" width="104" height="76" fill="#fff3e0"' + ink + "/>" +
+      '<path d="M100,22 L178,102 H22 Z" fill="#e53935"' + ink + "/>" +
+      '<rect x="86" y="132" width="28" height="42" fill="#6d4c41"/>' +
+      '<rect x="58" y="114" width="22" height="22" fill="#81d4fa"/>' + morphFace(100, 66, "#ffffff");
+  } else if (shapeId === "triangle") {
+    h += '<path d="M34,52 Q100,22 166,52 L100,178 Z" fill="#ffd54f"' + ink + "/>" +
+      '<path d="M34,52 Q100,22 166,52" fill="none" stroke="#d7a05a" stroke-width="20" stroke-linecap="round"/>' +
+      '<circle cx="78" cy="78" r="13" fill="#e53935"/><circle cx="124" cy="84" r="12" fill="#e53935"/>' +
+      '<circle cx="100" cy="122" r="11" fill="#e53935"/><circle cx="66" cy="106" r="7" fill="#43a047"/>' +
+      '<circle cx="132" cy="112" r="7" fill="#43a047"/>' + morphFace(100, 66);
+  } else if (shapeId === "square" && idx === 0) {
+    h += '<path d="M44,70 C30,34 62,18 100,18 C138,18 170,34 156,70 L156,176 Q156,186 146,186 L54,186 Q44,186 44,176 Z" fill="#d7a05a"' + ink + "/>" +
+      '<path d="M58,74 C50,48 72,34 100,34 C128,34 150,48 142,74 L142,170 L58,170 Z" fill="#fbe3b9"/>' +
+      morphFace(100, 104);
+  } else if (shapeId === "square") {
+    h += '<rect x="36" y="30" width="128" height="140" rx="10" fill="#b3e5fc"' + ink + "/>" +
+      '<line x1="100" y1="30" x2="100" y2="170" stroke="#ffffff" stroke-width="10"/>' +
+      '<line x1="36" y1="100" x2="164" y2="100" stroke="#ffffff" stroke-width="10"/>' +
+      '<path d="M36,30 h30 v74 q-16,-12 -30,0 Z" fill="#f48fb1"/>' +
+      '<path d="M164,30 h-30 v74 q16,-12 30,0 Z" fill="#f48fb1"/>' +
+      '<circle cx="126" cy="62" r="13" fill="#fdd835"/><rect x="28" y="170" width="144" height="14" rx="7" fill="#8d6e63"/>';
+  } else if (shapeId === "heart" && idx === 0) {
+    h += '<path d="M100,150 C58,116 36,92 36,62 C36,38 54,26 72,26 C86,26 96,34 100,46 C104,34 114,26 128,26 C146,26 164,38 164,62 C164,92 142,116 100,150 Z" fill="#ec407a"' + ink + "/>" +
+      '<path d="M92,150 h16 l-8,14 Z" fill="#c2185b"/>' +
+      '<path d="M100,164 q-14,16 2,30" fill="none" stroke="#78909c" stroke-width="4"/>' +
+      '<ellipse cx="66" cy="58" rx="12" ry="18" fill="#ffffff" opacity="0.45" transform="rotate(-18 66 58)"/>' +
+      morphFace(100, 78, "#ffffff");
+  } else if (shapeId === "heart") {
+    h += '<line x1="100" y1="118" x2="100" y2="190" stroke="#ffffff" stroke-width="13" stroke-linecap="round"/>' +
+      '<path d="M100,128 C62,98 42,76 42,52 C42,30 58,20 74,20 C87,20 97,27 100,38 C103,27 113,20 126,20 C142,20 158,30 158,52 C158,76 138,98 100,128 Z" fill="#f48fb1"' + ink + "/>" +
+      '<path d="M100,120 l-26,16 q26,8 26,-4 q0,12 26,4 Z" fill="#42a5f5"/>' + morphFace(100, 62);
+  } else if (shapeId === "star" && idx === 0) {
+    h += '<path d="M100,16 L124,72 L184,74 L136,112 L152,172 L100,138 L48,172 L64,112 L16,74 L76,72 Z" fill="#fb8c00"' + ink + "/>" +
+      '<circle cx="100" cy="52" r="6" fill="#ffe0b2"/><circle cx="62" cy="96" r="6" fill="#ffe0b2"/>' +
+      '<circle cx="138" cy="96" r="6" fill="#ffe0b2"/><circle cx="76" cy="138" r="6" fill="#ffe0b2"/>' +
+      '<circle cx="124" cy="138" r="6" fill="#ffe0b2"/>' + morphFace(100, 92);
+  } else if (shapeId === "star") {
+    h += '<line x1="100" y1="108" x2="100" y2="188" stroke="#8e24aa" stroke-width="13" stroke-linecap="round"/>' +
+      '<path d="M100,120 l-30,24 q30,4 30,-10 q0,14 30,10 Z" fill="#ec407a"/>' +
+      '<path d="M100,8 L120,52 L168,54 L130,84 L142,130 L100,102 L58,130 L70,84 L32,54 L80,52 Z" fill="#fdd835"' + ink + "/>" +
+      morphFace(100, 66, "#5d4037");
+  } else if (shapeId === "rectangle" && idx === 0) {
+    h += '<rect x="42" y="26" width="116" height="150" rx="12" fill="#00897b"' + ink + "/>" +
+      '<rect x="58" y="26" width="12" height="150" fill="#00695c"/>' +
+      '<path d="M112,58 L120,78 L141,79 L124,92 L130,113 L112,100 L94,113 L100,92 L83,79 L104,78 Z" fill="#fdd835"/>' +
+      '<rect x="84" y="132" width="56" height="10" rx="5" fill="#ffffff" opacity="0.85"/>' +
+      '<rect x="94" y="150" width="36" height="10" rx="5" fill="#ffffff" opacity="0.7"/>';
+  } else if (shapeId === "rectangle") {
+    h += '<rect x="22" y="48" width="156" height="92" rx="18" fill="#fdd835"' + ink + "/>" +
+      '<rect x="36" y="64" width="30" height="34" rx="6" fill="#b3e5fc"/><rect x="74" y="64" width="30" height="34" rx="6" fill="#b3e5fc"/>' +
+      '<rect x="112" y="64" width="30" height="34" rx="6" fill="#b3e5fc"/>' +
+      '<circle cx="58" cy="142" r="19" fill="#263238"/><circle cx="58" cy="142" r="8" fill="#cfd8dc"/>' +
+      '<circle cx="142" cy="142" r="19" fill="#263238"/><circle cx="142" cy="142" r="8" fill="#cfd8dc"/>' +
+      '<circle cx="164" cy="118" r="8" fill="#fff59d"/>' + morphFace(100, 104, "#5d4037");
+  } else if (shapeId === "diamond" && idx === 0) {
+    h += '<path d="M100,14 L158,84 L100,150 L42,84 Z" fill="#ba68c8"' + ink + "/>" +
+      '<path d="M100,14 L158,84 H42 Z" fill="#f48fb1"/>' +
+      '<line x1="42" y1="84" x2="158" y2="84" stroke="#ffffff" stroke-width="5"/>' +
+      '<line x1="100" y1="14" x2="100" y2="150" stroke="#ffffff" stroke-width="5"/>' +
+      '<path d="M100,150 q-20,22 -4,40" fill="none" stroke="#fff7e0" stroke-width="4"/>' +
+      '<path d="M88,168 l-16,-6 6,16 Z" fill="#fdd835"/><path d="M94,186 l-16,-6 6,16 Z" fill="#42a5f5"/>' +
+      morphFace(100, 62);
+  } else if (shapeId === "diamond") {
+    h += '<path d="M52,44 H148 L178,92 L100,178 L22,92 Z" fill="#4fc3f7"' + ink + "/>" +
+      '<path d="M52,44 L76,92 L100,44 L124,92 L148,44" fill="none" stroke="#ffffff" stroke-width="5"/>' +
+      '<path d="M22,92 H178 M76,92 L100,178 L124,92" fill="none" stroke="#ffffff" stroke-width="5" opacity="0.8"/>' +
+      '<path d="M160,26 l4,12 12,4 -12,4 -4,12 -4,-12 -12,-4 12,-4 Z" fill="#fff59d"/>' + morphFace(100, 96);
+  } else if (shapeId === "oval" && idx === 0) {
+    h += '<ellipse cx="100" cy="104" rx="62" ry="80" fill="#ffffff"' + ink + "/>" +
+      '<circle cx="100" cy="112" r="36" fill="#fb8c00"/>' + morphFace(100, 104);
+  } else {
+    h += '<ellipse cx="100" cy="100" rx="82" ry="54" fill="#8d6e63"' + ink + ' transform="rotate(-24 100 100)"/>' +
+      '<path d="M44,128 Q62,100 52,72" fill="none" stroke="#ffffff" stroke-width="9"/>' +
+      '<path d="M156,72 Q138,100 148,128" fill="none" stroke="#ffffff" stroke-width="9"/>' +
+      '<line x1="84" y1="92" x2="116" y2="108" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>' +
+      morphFace(100, 86, "#ffffff");
+  }
+  return h + "</svg>";
+}
+RENDERERS.morph = function () {
+  var m = MORPHS[G.data.morphIdx % MORPHS.length];
+  var step = G.data.morphStep;
+  var shape = shapeById(m.shape), color = colorById(m.color);
+  var stageInner, stageName;
+  if (step === 0) {
+    stageInner = charSVG(m.shape, color.hex, 218);
+    stageName = shape.name;
+  } else {
+    stageInner = morphItemSVG(m.shape, step - 1, 238);
+    stageName = m.items[step - 1];
+  }
+  var html = '<button class="morphstage popin" data-action="morph-stage" aria-label="點我變變變">' +
+    stageInner + '<div class="morphname">' + stageName + "</div></button>";
+  html += '<div class="morphrow">';
+  var i;
+  for (i = 0; i < MORPHS.length; i++) {
+    html += '<button class="morphchip' + (i === G.data.morphIdx ? " selected" : "") + '" data-action="morph-chip" data-idx="' + i +
+      '" aria-label="' + shapeById(MORPHS[i].shape).name + '">' +
+      charSVG(MORPHS[i].shape, colorById(MORPHS[i].color).hex, 52) + shapeById(MORPHS[i].shape).name + "</button>";
+  }
+  html += '</div><div class="piecerow" style="margin-top:6px">' +
+    '<button class="bigbtn alt" data-action="morph-next">換一個形狀</button>' +
+    '<button class="bigbtn" data-action="morph-done">玩好了！</button></div>';
+  $("play").innerHTML = html;
+  if (step === 0) setPrompt("這是" + shape.name + "，點它變變變", "這是" + shape.name + "，點一點它，看會變成什麼");
+  else setPrompt(shape.name + "變成" + stageName + "！", shape.name + "變成" + stageName + "！再點一次");
+  setMascot("curious");
+};
+
+/* ============================================================
+   顏色尋寶（鏡頭模式）
+   影像只在本機即時分析：不錄影、不上傳、不儲存。
+   離開模式即停止所有鏡頭 track 並清除計時器。
+   ============================================================ */
+var TREASURE_COLOR_IDS = ["red", "orange", "yellow", "green", "blue", "purple"];
+var RING_C = 703.72; /* 2 * pi * 112 */
+var treasureStream = null, treasureTimer = null, treasureCanvas = null, treasurePhotoUrl = null;
+
+function classifyTreasureColor(r, g, b) {
+  var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  var v = mx / 255;
+  var s = mx === 0 ? 0 : d / mx;
+  var h = 0;
+  if (d !== 0) {
+    if (mx === r) h = 60 * (((g - b) / d) % 6);
+    else if (mx === g) h = 60 * ((b - r) / d + 2);
+    else h = 60 * ((r - g) / d + 4);
+  }
+  if (h < 0) h += 360;
+  function out(id) { return { id: id, label: colorById(id).name }; }
+  function none(id) { return { id: null, label: colorById(id).name }; }
+  if (v < 0.16) return none("black");
+  if (v < 0.30 && s < 0.50) return none("black");
+  if (s < 0.18) {
+    if (v > 0.85) return none("white");
+    return none("gray");
+  }
+  if (h >= 345 || h < 12) {
+    if (v < 0.30 && s < 0.75) return none("brown");
+    return out("red");
+  }
+  if (h < 40) {
+    if (v < 0.34) return none("brown");
+    if (s < 0.58 && v < 0.55) return none("brown");
+    return out("orange");
+  }
+  if (h < 78) return out("yellow");
+  if (h < 165) return out("green");
+  if (h < 255) return out("blue");
+  if (h < 320) return out("purple");
+  return none("pink");
+}
+function sampleCanvasCenter(canvas) {
+  var w = canvas.width, hgt = canvas.height;
+  var cw = Math.max(8, Math.floor(w * 0.3)), ch = Math.max(8, Math.floor(hgt * 0.3));
+  var x0 = Math.floor((w - cw) / 2), y0 = Math.floor((hgt - ch) / 2);
+  var ctx = canvas.getContext("2d");
+  var data;
+  try { data = ctx.getImageData(x0, y0, cw, ch).data; } catch (e) { return { id: null, label: "" }; }
+  var sr = 0, sg = 0, sb = 0, n = 0, i;
+  for (i = 0; i < data.length; i += 8) {
+    sr += data[i]; sg += data[i + 1]; sb += data[i + 2]; n++;
+  }
+  if (!n) return { id: null, label: "" };
+  return classifyTreasureColor(sr / n, sg / n, sb / n);
+}
+function treasureStreakUpdate(streak, detectedId, targetId) {
+  if (detectedId && detectedId === targetId) return streak + 1;
+  return 0;
+}
+function treasurePickTarget() {
+  var id = pick(TREASURE_COLOR_IDS), guard = 0;
+  while (id === G.lastTarget && guard < 12) { id = pick(TREASURE_COLOR_IDS); guard++; }
+  G.lastTarget = id;
+  G.data.target = id;
+  G.data.streak = 0;
+  G.data.wrongId = null;
+  G.data.wrongCount = 0;
+  G.data.detectLabel = "";
+}
+function treasurePrompt() {
+  var c = colorById(G.data.target);
+  setPrompt('找找看，<span class="swatch" style="background:' + c.hex + '"></span>' + c.name + "在哪裡？",
+    "找找看，" + c.name + "在哪裡？");
+}
+function treasureRingUpdate() {
+  var ring = $("ringFg"), ret = $("reticle");
+  var frac = Math.min(1, (G.data.streak || 0) / 5);
+  if (ring) ring.setAttribute("stroke-dashoffset", String(RING_C * (1 - frac)));
+  if (ret) ret.style.borderColor = frac > 0 ? colorById(G.data.target).hex : "rgba(255,255,255,0.95)";
+}
+function stopTreasureCamera() {
+  if (treasureTimer) { clearInterval(treasureTimer); treasureTimer = null; }
+  if (treasureStream) {
+    try {
+      var tracks = treasureStream.getTracks ? treasureStream.getTracks() : [];
+      var i;
+      for (i = 0; i < tracks.length; i++) { try { tracks[i].stop(); } catch (e) {} }
+      if (treasureStream.stop) treasureStream.stop();
+    } catch (e2) {}
+    treasureStream = null;
+  }
+  if (treasurePhotoUrl) {
+    try { if (typeof URL !== "undefined" && URL.revokeObjectURL) URL.revokeObjectURL(treasurePhotoUrl); } catch (e3) {}
+    treasurePhotoUrl = null;
+  }
+}
+function getUserMediaCompat(constraints, onOk, onErr) {
+  try {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      var p = navigator.mediaDevices.getUserMedia(constraints);
+      if (p && p.then) { p.then(onOk, onErr); return; }
+    }
+    var gum = navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia;
+    if (gum) { gum.call(navigator, constraints, onOk, onErr); return; }
+    onErr({ name: "NotSupportedError" });
+  } catch (e) { onErr(e); }
+}
+function treasureAttachStream(video, stream) {
+  var attached = false;
+  if ("srcObject" in video) {
+    try { video.srcObject = stream; attached = !!video.srcObject; } catch (e) {}
+  }
+  if (!attached && typeof URL !== "undefined" && URL.createObjectURL) {
+    try { video.src = URL.createObjectURL(stream); } catch (e2) {}
+  }
+  video.muted = true;
+  try {
+    var pr = video.play();
+    if (pr && pr.catch) pr.catch(function () {});
+  } catch (e3) {}
+}
+function treasureStartCamera() {
+  var video = $("camVideo");
+  if (!video) return;
+  stopTreasureCamera();
+  var facing = G.data.facing || "environment";
+  var attempts = [
+    { video: { facingMode: { ideal: facing }, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false },
+    { video: { facingMode: facing }, audio: false },
+    { video: true, audio: false }
+  ];
+  var idx = 0;
+  function tryNext() {
+    if (G.mode !== "treasure" || G.screen !== "game") return;
+    getUserMediaCompat(attempts[idx], function (stream) {
+      if (G.mode !== "treasure" || G.screen !== "game") {
+        try {
+          var tr = stream.getTracks ? stream.getTracks() : [], i;
+          for (i = 0; i < tr.length; i++) tr[i].stop();
+        } catch (e) {}
+        return;
+      }
+      treasureStream = stream;
+      var v = $("camVideo");
+      if (v) treasureAttachStream(v, stream);
+      var fb = $("camFallback");
+      if (fb) fb.style.display = "none";
+      startTreasureSampling();
+      if (G.promptSpeak) speak(G.promptSpeak);
+    }, function (err) {
+      idx++;
+      if (idx < attempts.length) tryNext();
+      else {
+        G.data.phase = "error";
+        G.data.errName = err && err.name ? err.name : "";
+        renderRound();
+        speak("鏡頭打不開，請大人看一下畫面");
+      }
+    });
+  }
+  tryNext();
+}
+function startTreasureSampling() {
+  if (treasureTimer) clearInterval(treasureTimer);
+  treasureTimer = setInterval(treasureTick, 200);
+}
+function treasureTick() {
+  if (G.screen !== "game" || G.mode !== "treasure" || G.data.phase !== "live" || G.busy) return;
+  var video = $("camVideo");
+  if (!video || video.readyState < 2) return;
+  if (!treasureCanvas) {
+    treasureCanvas = document.createElement("canvas");
+    treasureCanvas.width = 160; treasureCanvas.height = 120;
+  }
+  var ctx = treasureCanvas.getContext("2d");
+  try { ctx.drawImage(video, 0, 0, 160, 120); } catch (e) { return; }
+  var res = sampleCanvasCenter(treasureCanvas);
+  var lbl = $("detectLbl");
+  var text = res.label ? "現在看到：" + res.label : "還沒看到顏色";
+  if (lbl && G.data.detectLabel !== text) { lbl.innerHTML = text; G.data.detectLabel = text; }
+
+  G.data.streak = treasureStreakUpdate(G.data.streak || 0, res.id, G.data.target);
+  treasureRingUpdate();
+
+  if (G.data.streak >= 5) {
+    G.busy = true;
+    if (lbl) lbl.innerHTML = "找到了！";
+    markCorrect(G.data.target, null, colorById(G.data.target).name + "找到了，好棒！");
+    nextRound(1400);
+    return;
+  }
+  /* 停在非目標顏色一段時間：溫和重述目標，不扣分、不出錯聲 */
+  if (res.id && res.id !== G.data.target) {
+    if (G.data.wrongId === res.id) G.data.wrongCount++;
+    else { G.data.wrongId = res.id; G.data.wrongCount = 1; }
+    var now = new Date().getTime();
+    if (G.data.wrongCount >= 25 && now - (G.data.lastRemind || 0) > 9000) {
+      G.data.lastRemind = now;
+      G.data.wrongCount = 0;
+      speak("我們要找的是" + colorById(G.data.target).name + "喔");
+    }
+  } else if (!res.id) {
+    G.data.wrongId = null;
+    G.data.wrongCount = 0;
+  }
+}
+function treasurePhotoChosen(input) {
+  if (!input.files || !input.files[0]) return;
+  var file = input.files[0];
+  input.value = "";
+  var url;
+  try { url = URL.createObjectURL(file); } catch (e) { toast("這張照片打不開，再拍一次看看"); return; }
+  if (!url) { toast("這張照片打不開，再拍一次看看"); return; }
+  var img = new Image();
+  img.onload = function () {
+    if (G.mode !== "treasure" || G.screen !== "game") {
+      try { if (typeof URL !== "undefined" && URL.revokeObjectURL) URL.revokeObjectURL(url); } catch (e) {}
+      return;
+    }
+    var canvas = document.createElement("canvas");
+    var scale = Math.min(1, 640 / Math.max(img.width, img.height));
+    canvas.width = Math.max(16, Math.floor(img.width * scale));
+    canvas.height = Math.max(16, Math.floor(img.height * scale));
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    var res = sampleCanvasCenter(canvas);
+    if (treasurePhotoUrl) { try { if (typeof URL !== "undefined" && URL.revokeObjectURL) URL.revokeObjectURL(treasurePhotoUrl); } catch (e2) {} }
+    treasurePhotoUrl = url;
+    var prev = $("photoPreview"), hint = $("photoHint"), lbl = $("detectLbl");
+    if (prev) { prev.src = url; prev.style.display = "block"; }
+    if (hint) hint.style.display = "none";
+    var target = colorById(G.data.target);
+    if (res.id === G.data.target) {
+      if (lbl) lbl.innerHTML = "找到了！" + target.name;
+      G.busy = true;
+      markCorrect(G.data.target, null, target.name + "找到了，好棒！");
+      nextRound(1500);
+    } else {
+      var msg = res.label
+        ? "照片中間看到的是" + res.label + "，我們要找" + target.name + "，再拍一次看看"
+        : "照片中間的顏色看不清楚，靠近一點再拍一次";
+      if (lbl) lbl.innerHTML = msg;
+      speak(msg);
+    }
+  };
+  img.onerror = function () {
+    try { if (typeof URL !== "undefined" && URL.revokeObjectURL) URL.revokeObjectURL(url); } catch (e) {}
+    toast("這張照片打不開，再拍一次看看");
+  };
+  img.src = url;
+}
+document.addEventListener("change", function (e) {
+  if (e.target && e.target.id === "treasurePhotoInput") treasurePhotoChosen(e.target);
+});
+
+function renderTreasureIntro() {
+  var html = '<div class="treasurecard">';
+  html += mascotSVG("magnify", 132);
+  html += '<div class="big">顏色尋寶</div>';
+  html += "<p>拿著平板，用鏡頭找一找家裡的顏色。<br>把要找的顏色放進圓圈中間，停穩一下就找到了！</p>";
+  html += "<p>影像只在平板上即時分析，不會錄影、也不會上傳。請大人陪孩子一起玩。</p>";
+  html += '<button class="bigbtn" data-action="treasure-start">開始尋寶</button>';
+  html += '<button class="bigbtn alt" data-action="treasure-photo-mode">用拍照玩</button>';
+  html += "</div>";
+  $("play").innerHTML = html;
+  setPrompt("拿平板，找顏色！", "顏色尋寶，拿平板找一找家裡的顏色");
+  setMascot("magnify");
+}
+function renderTreasureError() {
+  var html = '<div class="treasurecard errcard">';
+  html += '<div class="big">鏡頭打不開</div>';
+  html += "<p><b>給大人看：</b>瀏覽器沒有讓這個頁面使用鏡頭。常見原因：用本地檔案（file://）開啟時鏡頭被瀏覽器擋住、鏡頭權限被拒絕，或這台裝置的瀏覽器不支援即時鏡頭。</p>";
+  html += "<p>・<b>解法一：</b>改用 HTTPS 網址開啟這個頁面，再允許鏡頭權限。</p>";
+  html += "<p>・<b>解法二：</b>到瀏覽器設定裡，把這個頁面的鏡頭權限改成「允許」，再按下面「再試一次」。</p>";
+  html += "<p>・<b>解法三：</b>直接用「拍照找顏色」玩，一樣可以完成一輪，不用即時鏡頭。</p>";
+  html += '<div class="btnrow">';
+  html += '<button class="bigbtn" data-action="treasure-start">再試一次開鏡頭</button>';
+  html += '<button class="bigbtn alt" data-action="treasure-photo-mode">用拍照找顏色</button>';
+  html += '<button class="bigbtn alt" data-action="home">回首頁</button>';
+  html += "</div></div>";
+  $("play").innerHTML = html;
+  setPrompt("請大人幫忙看一下", "鏡頭打不開，請大人看一下畫面");
+}
+function renderTreasureStage() {
+  var phase = G.data.phase;
+  /* 即時模式換題時保留取景畫面，只更新目標，避免鏡頭閃爍 */
+  if (phase === "live" && treasureStream && $("camVideo")) {
+    treasurePickTarget();
+    var c0 = colorById(G.data.target);
+    var bn = $("targetBanner");
+    if (bn) bn.innerHTML = '<span class="tswatch" style="background:' + c0.hex + '"></span><span class="tname">' + c0.name + "</span>";
+    var ring0 = $("ringFg");
+    if (ring0) ring0.setAttribute("stroke", c0.hex);
+    var lbl0 = $("detectLbl");
+    if (lbl0) lbl0.innerHTML = "把顏色放進圓圈中間，停穩一下";
+    treasureRingUpdate();
+    treasurePrompt();
+    return;
+  }
+  treasurePickTarget();
+  var c = colorById(G.data.target);
+  var html = '<div class="camstage">';
+  if (phase === "live") {
+    html += '<div class="camfallback" id="camFallback">鏡頭開啟中…<br>如果一直沒有畫面，請大人檢查鏡頭權限</div>';
+    html += '<video id="camVideo" autoplay muted playsinline webkit-playsinline></video>';
+    html += '<div class="reticle" id="reticle">' +
+      '<svg class="ring" viewBox="0 0 250 250" aria-hidden="true">' +
+      '<circle cx="125" cy="125" r="112" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="15"/>' +
+      '<circle id="ringFg" cx="125" cy="125" r="112" fill="none" stroke="' + c.hex + '" stroke-width="15" stroke-linecap="round" stroke-dasharray="' + RING_C + '" stroke-dashoffset="' + RING_C + '"/>' +
+      '</svg><span class="centerdot"></span></div>';
+    html += '<div class="detectlbl" id="detectLbl">把顏色放進圓圈中間，停穩一下</div>';
+  } else {
+    html += '<div class="camfallback" id="photoHint">按下面的「拍一張照片」，<br>把要找的顏色拍在照片中間</div>';
+    html += '<img class="photo" id="photoPreview" alt="剛拍的照片" style="display:none" />';
+    html += '<div class="photoframe"></div>';
+    html += '<div class="detectlbl" id="detectLbl">照片中間的顏色會被檢查喔</div>';
+    html += '<input type="file" id="treasurePhotoInput" accept="image/*" capture="environment" style="display:none" />';
+  }
+  html += '<div class="targetbanner" id="targetBanner"><span class="tswatch" style="background:' + c.hex +
+    '"></span><span class="tname">' + c.name + "</span></div>";
+  html += "</div>";
+  html += '<div class="cambtns">';
+  if (phase === "live") {
+    html += '<button class="smallbtn" data-action="treasure-switch">切換鏡頭</button>';
+    html += '<button class="smallbtn" data-action="treasure-photo-mode">改用拍照</button>';
+  } else {
+    html += '<button class="bigbtn" data-action="treasure-photo-btn">拍一張照片</button>';
+    html += '<button class="smallbtn" data-action="treasure-start">改用即時鏡頭</button>';
+  }
+  html += '<button class="smallbtn skip" data-action="treasure-skip">跳過這題</button>';
+  html += "</div>";
+  $("play").innerHTML = html;
+  if (phase === "live" && treasureStream) {
+    var v = $("camVideo");
+    if (v) treasureAttachStream(v, treasureStream);
+    var fb = $("camFallback");
+    if (fb) fb.style.display = "none";
+  }
+  treasurePrompt();
+}
+RENDERERS.treasure = function () {
+  var phase = G.data.phase || "intro";
+  if (phase === "intro") renderTreasureIntro();
+  else if (phase === "error") renderTreasureError();
+  else renderTreasureStage();
+};
+
+/* ============================================================
+   家長區
+   ============================================================ */
+function statBarRow(name, seen, correct, extra) {
+  var pct = seen > 0 ? Math.round(correct * 100 / seen) : 0;
+  var num = seen > 0 ? correct + " / " + seen + "（" + pct + "%）" : "還沒練過";
+  if (extra) num += extra;
+  return '<div class="statrow"><div class="sname">' + name + '</div>' +
+    '<div class="statbar"><div class="fill" style="width:' + pct + '%"></div></div>' +
+    '<div class="snum">' + num + "</div></div>";
+}
+function renderParent() {
+  clearRoundTimer();
+  stopTreasureCamera();
+  G.screen = "parent";
+  $("overlayRoot").innerHTML = "";
+  var i, html = "";
+  html += '<div class="gamebar"><button class="backbtn" data-action="home">← 回首頁</button>' +
+    '<div class="gametitle">家長區</div></div>';
+  html += '<div class="parentScroll">';
+
+  /* 設定 */
+  html += '<div class="panel"><h2>練習設定</h2>';
+  html += '<div class="setrow"><div class="slbl">選項數量<span class="sdesc">自動：從 2 個慢慢加到 4 個</span></div>' +
+    '<select id="setOptions">' +
+    '<option value="0"' + (settings.options === 0 ? " selected" : "") + ">自動（2→4）</option>" +
+    '<option value="2"' + (settings.options === 2 ? " selected" : "") + ">固定 2 個</option>" +
+    '<option value="3"' + (settings.options === 3 ? " selected" : "") + ">固定 3 個</option>" +
+    '<option value="4"' + (settings.options === 4 ? " selected" : "") + ">固定 4 個</option></select></div>";
+  html += '<div class="setrow"><div class="slbl">重點顏色<span class="sdesc">「重點練習」練顏色時用這個</span></div><select id="setFocusColor">';
+  for (i = 0; i < COLORS.length; i++) {
+    html += '<option value="' + COLORS[i].id + '"' + (settings.focusColor === COLORS[i].id ? " selected" : "") + ">" + COLORS[i].name + "</option>";
+  }
+  html += "</select></div>";
+  html += '<div class="setrow"><div class="slbl">重點形狀<span class="sdesc">「重點練習」練形狀時用這個</span></div><select id="setFocusShape">';
+  for (i = 0; i < SHAPES.length; i++) {
+    html += '<option value="' + SHAPES[i].id + '"' + (settings.focusShape === SHAPES[i].id ? " selected" : "") + ">" + SHAPES[i].name + "</option>";
+  }
+  html += "</select></div>";
+  html += '<div class="setrow"><div class="slbl">音效</div>' +
+    '<button class="togglebtn' + (settings.sound ? " on" : "") + '" data-action="toggle-sound">' + (settings.sound ? "開" : "關") + "</button></div>";
+  html += '<div class="setrow"><div class="slbl">中文語音<span class="sdesc">答對時唸出顏色／形狀名稱（裝置需有中文語音）</span></div>' +
+    '<button class="togglebtn' + (settings.voice ? " on" : "") + '" data-action="toggle-voice">' + (settings.voice ? "開" : "關") + "</button></div>";
+  html += '<div class="setrow"><div class="slbl">練習時間提醒<span class="sdesc">時間到會跳出休息提醒</span></div>' +
+    '<select id="setRemind">' +
+    '<option value="0"' + (settings.remind === 0 ? " selected" : "") + ">不提醒</option>" +
+    '<option value="5"' + (settings.remind === 5 ? " selected" : "") + ">5 分鐘</option>" +
+    '<option value="10"' + (settings.remind === 10 ? " selected" : "") + ">10 分鐘</option>" +
+    '<option value="15"' + (settings.remind === 15 ? " selected" : "") + ">15 分鐘</option></select></div>";
+  html += "</div>";
+
+  /* 各模式統計 */
+  html += '<div class="panel"><h2>各玩法進度</h2>';
+  for (i = 0; i < MODES.length; i++) {
+    var ms = stats.modes[MODES[i].id];
+    html += statBarRow(MODES[i].name, ms.correct + ms.wrong, ms.correct,
+      ms.played > 0 ? "・完成 " + ms.played + " 輪" : "");
+  }
+  html += "</div>";
+
+  /* 顏色 / 形狀統計 */
+  html += '<div class="panel"><h2>顏色熟悉度</h2>';
+  for (i = 0; i < COLORS.length; i++) {
+    html += statBarRow(COLORS[i].name, stats.colors[COLORS[i].id].seen, stats.colors[COLORS[i].id].correct);
+  }
+  html += "</div>";
+  html += '<div class="panel"><h2>形狀熟悉度</h2>';
+  for (i = 0; i < SHAPES.length; i++) {
+    html += statBarRow(SHAPES[i].name, stats.shapes[SHAPES[i].id].seen, stats.shapes[SHAPES[i].id].correct);
+  }
+  html += "</div>";
+
+  /* 說明與清除 */
+  html += '<div class="panel"><h2>陪玩小提醒</h2>' +
+    "<p>・積木可以<b>拖</b>，也可以<b>先點積木、再點洞洞</b>；手指還不穩的孩子用點的就好。</p>" +
+    "<p>・放錯不會扣分，錯兩次會自動提示正確位置。沒有計時、沒有分數壓力。</p>" +
+    "<p>・新玩法：形狀拼圖畫、連連看、找不同、分類收納箱都可以拖也可以點；形狀變變變是純探索，沒有對錯，陪孩子唸出變出來的物品就好。</p>" +
+    "<p>・陪孩子一起唸出顏色和形狀的名字，效果比自己玩更好；一次玩短短幾分鐘就好。</p>" +
+    "<p>・「顏色尋寶」的鏡頭影像只在平板本機即時分析，不錄影、不上傳、不存照片；離開模式就會關閉鏡頭。若鏡頭打不開（例如用本地檔案開啟被瀏覽器擋住），可用模式內的「拍照找顏色」備援，或改用 HTTPS 網址開啟。</p>" +
+    "<p>・這是居家練習輔助，不能取代實物操作或專業早療評估；對發展有疑慮請諮詢小兒科或兒童發展聯合評估中心。</p>" +
+    '<p style="margin-top:16px"><button class="dangerbtn" id="clearBtn" data-action="clear-stats">清除所有進度</button></p>' +
+    "</div>";
+  html += "</div>";
+  $("app").innerHTML = html;
+
+  $("setOptions").onchange = function () { settings.options = parseInt(this.value, 10); persist(); toast("選項數量已更新"); };
+  $("setFocusColor").onchange = function () { settings.focusColor = this.value; persist(); toast("重點顏色：" + colorById(this.value).name); };
+  $("setFocusShape").onchange = function () { settings.focusShape = this.value; persist(); toast("重點形狀：" + shapeById(this.value).name); };
+  $("setRemind").onchange = function () { settings.remind = parseInt(this.value, 10); persist(); sessionStart = new Date().getTime(); toast("時間提醒已更新"); };
+}
+
+/* ---------- 休息提醒 ---------- */
+setInterval(function () {
+  try {
+  if (!settings.remind || G.screen === "parent") return;
+  if ($("overlayRoot").innerHTML !== "") return;
+  var elapsedMin = (new Date().getTime() - sessionStart) / 60000;
+  if (elapsedMin >= settings.remind) {
+    speak("玩很久了，休息一下眼睛吧");
+    $("overlayRoot").innerHTML =
+      '<div class="overlay"><div class="ovcard">' +
+      '<div>' + mascotSVG("sleepy", 118) + "</div>" +
+      '<div class="big">休息一下吧</div>' +
+      '<div class="sub">已經玩 ' + settings.remind + ' 分鐘了，看看遠方、喝口水，再繼續也可以。</div>' +
+      '<button class="bigbtn" data-action="rest-continue">再玩一下</button>' +
+      '<button class="bigbtn alt" data-action="home">回首頁休息</button>' +
+      "</div></div>";
+  }
+  } catch (e) {}
+}, 20000);
+
+/* ============================================================
+   全域事件
+   ============================================================ */
+document.addEventListener("mousedown", pieceDown);
+document.addEventListener("touchstart", pieceDown, false);
+var mouseIsDown = false;
+document.addEventListener("mousedown", function () { mouseIsDown = true; });
+document.addEventListener("mouseup", function () { mouseIsDown = false; });
+document.addEventListener("mousemove", function (e) {
+  pieceMove(e);
+  if (G.mode === "trace" && (mouseIsDown || e.buttons)) traceMove(e.clientX, e.clientY);
+});
+document.addEventListener("touchmove", function (e) {
+  pieceMove(e);
+  if (G.mode === "trace" && e.touches && e.touches[0]) {
+    traceMove(e.touches[0].clientX, e.touches[0].clientY);
+    if (ancestorWith(e.target, "tracewrap") && e.preventDefault) e.preventDefault();
+  }
+}, false);
+document.addEventListener("mouseup", pieceUp);
+document.addEventListener("touchend", pieceUp);
+try { window.addEventListener("resize", function () { redrawLinkLines(); }); } catch (e) {}
+
+document.addEventListener("click", function (e) {
+  if (new Date().getTime() < G.suppressClickUntil) {
+    /* 剛完成拖放/點選積木，忽略這次合成 click；但放置區點擊要放行判斷 */
+    var zone0 = ancestorWith(e.target, "dropzone");
+    if (!zone0) return;
+  }
+  var zone = ancestorWith(e.target, "dropzone");
+  if (zone && G.screen === "game" && !ancestorWith(e.target, "piece")) {
+    dropzoneTap(zone);
+    return;
+  }
+  /* 純 click（鍵盤/輔助點擊，沒有按下放開事件）也要能點選積木 */
+  var pieceEl = ancestorWith(e.target, "piece");
+  if (pieceEl && G.screen === "game" && !G.busy && pieceEl.className.indexOf("gone") < 0) {
+    handlePieceTap(pieceEl);
+    return;
+  }
+  var btn = ancestorAttr(e.target, "data-action");
+  if (!btn) return;
+  var action = btn.getAttribute("data-action");
+  handleAction(action, btn);
+});
+
+function handleAction(action, btn) {
+  if (action === "tab") {
+    G.tab = parseInt(btn.getAttribute("data-tab"), 10);
+    soundPop();
+    renderHome();
+  } else if (action === "start") {
+    soundPop();
+    startGame(btn.getAttribute("data-mode"));
+  } else if (action === "home") {
+    sessionStart = new Date().getTime();
+    renderHome();
+  } else if (action === "again") {
+    startGame(G.mode);
+  } else if (action === "sound") {
+    settings.sound = !settings.sound;
+    persist();
+    if (G.screen === "home") renderHome();
+    else { btn.innerHTML = settings.sound ? "♪" : "✕"; btn.className = "iconbtn" + (settings.sound ? "" : " off"); }
+    toast(settings.sound ? "音效開" : "音效關");
+  } else if (action === "repeat") {
+    if (G.promptSpeak) speak(G.promptSpeak);
+    else toast(G.promptText.replace(/<[^>]*>/g, ""));
+  } else if (action === "fullscreen") {
+    try {
+      var de = document.documentElement;
+      if (de.requestFullscreen) {
+        var fr = de.requestFullscreen();
+        if (fr && fr.catch) fr.catch(function () { toast("無法進入全螢幕"); });
+      }
+      else if (de.webkitRequestFullscreen) de.webkitRequestFullscreen();
+      else toast("這個瀏覽器不支援全螢幕");
+    } catch (err) { toast("無法進入全螢幕"); }
+  } else if (action === "choice") {
+    if (!G.busy && G.choiceHandler) G.choiceHandler(btn);
+  } else if (action === "focus-type") {
+    G.data.focusType = btn.getAttribute("data-type");
+    G.data.focusId = G.data.focusType === "color" ? settings.focusColor : settings.focusShape;
+    renderFocusSetup();
+  } else if (action === "focus-pick") {
+    G.data.focusId = btn.getAttribute("data-id");
+    if (G.data.focusType === "color") { settings.focusColor = G.data.focusId; speak(colorById(G.data.focusId).name); }
+    else { settings.focusShape = G.data.focusId; speak(shapeById(G.data.focusId).name); }
+    persist();
+    renderFocusSetup();
+  } else if (action === "focus-start") {
+    G.data.setup = false;
+    G.round = 0;
+    refreshDots();
+    renderRound();
+  } else if (action === "paint-color") {
+    G.data.paintColor = btn.getAttribute("data-id");
+    var pals = document.querySelectorAll(".pal"), i;
+    for (i = 0; i < pals.length; i++) pals[i].className = pals[i].className.replace(" selected", "");
+    btn.className += " selected";
+    speak(colorById(G.data.paintColor).name);
+    soundPop();
+  } else if (action === "paint-region") {
+    var pic = PAINT_PICS[G.data.pic];
+    var idx = parseInt(btn.getAttribute("data-idx"), 10);
+    var wasWhite = btn.getAttribute("fill") === "#ffffff";
+    btn.setAttribute("fill", colorById(G.data.paintColor).hex);
+    if (wasWhite) G.data.filled++;
+    soundPop();
+    speak(pic.regions[idx].label + "，塗上" + colorById(G.data.paintColor).name);
+    bumpStat(G.data.paintColor, null, true);
+  } else if (action === "paint-next") {
+    G.data.pic = (G.data.pic + 1) % PAINT_PICS.length;
+    G.data.filled = 0;
+    renderRound();
+  } else if (action === "paint-done") {
+    if (G.data.filled < 3) { toast("再塗幾個地方，塗滿一點再按完成喔"); speak("再塗幾個地方"); return; }
+    markCorrect(null, null, "畫得好漂亮");
+    nextRound(600);
+  } else if (action === "mix-pick") {
+    var cid = btn.getAttribute("data-id");
+    if (!G.data.slots[0]) G.data.slots[0] = cid;
+    else if (!G.data.slots[1]) G.data.slots[1] = cid;
+    else G.data.slots[1] = cid;
+    speak(colorById(cid).name);
+    soundPop();
+    renderRound();
+  } else if (action === "mix-slot") {
+    G.data.slots[parseInt(btn.getAttribute("data-idx"), 10)] = null;
+    renderRound();
+  } else if (action === "mix-go") {
+    if (G.busy || !G.data.slots[0] || !G.data.slots[1]) return;
+    if (G.data.slots[0] === G.data.slots[1]) { toast("選兩個不一樣的顏色試試看"); return; }
+    G.busy = true;
+    var a = colorById(G.data.slots[0]), b = colorById(G.data.slots[1]);
+    var result = colorById(mixColors(a.id, b.id));
+    var res = $("mixResult");
+    if (res) {
+      res.className += " wiggle";
+      setTimeout(function () {
+        res.className = res.className.replace(" wiggle", "") + " popin";
+        res.style.background = result.hex;
+        res.style.color = (result.id === "yellow" || result.id === "white") ? "#5d4037" : "#ffffff";
+        res.innerHTML = result.name;
+      }, 650);
+    }
+    soundGreat();
+    setTimeout(function () {
+      if (G.mode !== "mixer" || G.screen !== "game") return;
+      speak(a.name + "加" + b.name + "，變成" + result.name);
+      bumpStat(result.id, null, true);
+      G.data.slots = [null, null];
+      G.busy = false;
+      nextRound(1500);
+    }, 750);
+  } else if (action === "count-obj") {
+    if (btn.className.indexOf("counted") >= 0) return;
+    G.data.counted++;
+    btn.className += " counted";
+    var cnum = btn.querySelector(".cnum");
+    if (cnum) cnum.innerHTML = G.data.counted;
+    var nums = ["一", "二", "三", "四", "五"];
+    speak(nums[G.data.counted - 1] || String(G.data.counted));
+    soundPop();
+  } else if (action === "count-num") {
+    if (G.busy) return;
+    if (btn.getAttribute("data-ok") === "1") {
+      btn.className += " right";
+      markCorrect(G.data.countColor, G.data.countShape, "有" + G.data.countAnswer + "個，答對了");
+      nextRound(1100);
+    } else {
+      markWrong(G.data.countColor, G.data.countShape, document.querySelector('[data-ok="1"]'),
+        "點一點上面的圖案，一個一個數數看");
+      shake(btn);
+    }
+  } else if (action === "size-pick") {
+    if (G.busy || btn.className.indexOf("ranked") >= 0) return;
+    var lvl = parseInt(btn.getAttribute("data-lvl"), 10);
+    var want = G.data.sizeOrder[G.data.sizeStep];
+    if (lvl === want) {
+      G.data.sizeStep++;
+      btn.className += " ranked";
+      var rank = btn.querySelector(".rank");
+      if (rank) rank.innerHTML = G.data.sizeStep;
+      var words = ["第一個", "第二個", "第三個"];
+      markCorrect(G.data.sizeColor, G.data.sizeShape, words[G.data.sizeStep - 1]);
+      if (G.data.sizeStep >= 3) nextRound(1100);
+    } else {
+      var wantBtn = document.querySelector('[data-lvl="' + want + '"]');
+      markWrong(G.data.sizeColor, G.data.sizeShape, wantBtn,
+        want === 0 ? "先找最小的" : want === 2 ? "先找最大的" : "再找中間大小的");
+      shake(btn);
+    }
+  } else if (action === "mem-card") {
+    memFlip(btn);
+  } else if (action === "link-item") {
+    linkPick(btn);
+  } else if (action === "morph-stage") {
+    if (G.busy) return;
+    var mm = MORPHS[G.data.morphIdx % MORPHS.length];
+    G.data.morphStep = (G.data.morphStep + 1) % 3;
+    soundPop();
+    if (G.data.morphStep > 0) {
+      burstStars();
+      bumpStat(mm.color, mm.shape, true);
+    }
+    renderRound();
+  } else if (action === "morph-chip") {
+    G.data.morphIdx = parseInt(btn.getAttribute("data-idx"), 10);
+    G.data.morphStep = 0;
+    soundPop();
+    renderRound();
+  } else if (action === "morph-next") {
+    G.data.morphIdx = (G.data.morphIdx + 1) % MORPHS.length;
+    G.data.morphStep = 0;
+    soundPop();
+    renderRound();
+  } else if (action === "morph-done") {
+    if (G.busy) return;
+    markCorrect(null, null, "變變變真好玩");
+    nextRound(800);
+  } else if (action === "treasure-start") {
+    G.data.phase = "live";
+    renderRound();
+    treasureStartCamera();
+  } else if (action === "treasure-photo-mode") {
+    stopTreasureCamera();
+    G.data.phase = "photo";
+    renderRound();
+  } else if (action === "treasure-switch") {
+    G.data.facing = G.data.facing === "user" ? "environment" : "user";
+    toast(G.data.facing === "user" ? "切換到前鏡頭" : "切換到後鏡頭");
+    treasureStartCamera();
+  } else if (action === "treasure-skip") {
+    if (G.busy) return;
+    speak("沒關係，我們找下一個");
+    nextRound(600);
+  } else if (action === "treasure-photo-btn") {
+    var inp = $("treasurePhotoInput");
+    if (inp) inp.click();
+  } else if (action === "toggle-sound") {
+    settings.sound = !settings.sound; persist(); renderParent();
+  } else if (action === "toggle-voice") {
+    settings.voice = !settings.voice; persist(); renderParent();
+    if (settings.voice) speak("語音開了");
+  } else if (action === "clear-stats") {
+    if (btn.getAttribute("data-armed") === "1") {
+      stats = emptyStats();
+      persist();
+      renderParent();
+      toast("進度已清除");
+    } else {
+      btn.setAttribute("data-armed", "1");
+      btn.innerHTML = "確定要清除嗎？再按一次";
+      setTimeout(function () {
+        var b2 = $("clearBtn");
+        if (b2) { b2.setAttribute("data-armed", "0"); b2.innerHTML = "清除所有進度"; }
+      }, 4000);
+    }
+  } else if (action === "rest-continue") {
+    sessionStart = new Date().getTime();
+    $("overlayRoot").innerHTML = "";
+  }
+}
+try { window.addEventListener("beforeunload", function () { try { stopTreasureCamera(); persist(); } catch (e) {} }); } catch (e) {}
+try {
+  renderHome();
+  window.__booted = true;
+} catch (bootErr) {
+  try { $("app").innerHTML = BOOT_HTML; } catch (e) {}
+  if (window.__showErr) window.__showErr(bootErr && bootErr.message ? bootErr.message : String(bootErr));
+}
+</script>
+</body>
+</html>
